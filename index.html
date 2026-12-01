@@ -12,10 +12,14 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>🚀 도도의 숫자놀이</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="assets/game.css">
 </head>
 <body>
 <canvas id="space-backdrop" aria-hidden="true"></canvas>
+<div id="space-visitors" aria-hidden="true" hidden>
+  <img class="space-alien" src="assets/curious-alien.webp" width="384" height="256" loading="lazy" decoding="async" alt="">
+  <img class="space-comet" src="assets/little-comet.webp" width="272" height="181" loading="lazy" decoding="async" alt="">
+</div>
 <canvas id="playfield" aria-hidden="true" hidden></canvas>
 <section id="intro-screen" aria-labelledby="intro-title">
   <div class="intro-art">
@@ -146,7 +150,7 @@
     <button id="pwa-guide-close-btn" class="panel-action" data-initial-focus data-dismiss>확인</button>
   </div>
 </div>
-<script src="game-art.js"></script>
+<script src="assets/game-art.js"></script>
 
 <script>
 // ── GLOBAL STATE ──
@@ -435,6 +439,67 @@ function playPentatonicRise(step){playTone(PENTA[Math.min(step%8,PENTA.length-1)
 function playSuccessFanfare(){[0,2,4,5,7].forEach((i,idx)=>scheduleGameEffect(()=>playTone(PENTA[i],0.32,0.22,'triangle'),idx*100));}
 function playBounceTone(){playTone(200,0.18,0.12,'sawtooth');scheduleGameEffect(()=>playTone(180,0.13,0.1,'sawtooth'),80);}
 
+const rewardSounds={
+  correct:{url:'assets/sfx/correct.mp3',gain:.42,fade:.12},
+  milestone:{url:'assets/sfx/milestone.mp3',gain:.59,fade:.35},
+};
+let rewardAudio=null;
+
+function prepareRewardSounds(){
+  const ac=getAudio();
+  if(!ac) return;
+  for(const sound of Object.values(rewardSounds)){
+    if(sound.buffer||sound.loading) continue;
+    sound.loading=fetch(sound.url)
+      .then(response=>{
+        if(!response.ok) throw new Error('효과음 다운로드 실패');
+        return response.arrayBuffer();
+      })
+      .then(bytes=>ac.decodeAudioData(bytes))
+      .then(buffer=>{sound.buffer=buffer;})
+      .catch(()=>{})
+      .finally(()=>{sound.loading=null;});
+  }
+}
+
+function stopRewardSound(){
+  if(!rewardAudio) return;
+  const {source,volume}=rewardAudio;
+  rewardAudio=null;
+  const at=source.context.currentTime;
+  volume.gain.cancelScheduledValues(at);
+  volume.gain.setTargetAtTime(0,at,.012);
+  source.stop(at+.055);
+}
+
+function playRewardSound(kind){
+  stopRewardSound();
+  const ac=getAudio();
+  const sound=rewardSounds[kind];
+  if(!ac||ac.state!=='running'||!sound.buffer){
+    playSuccessFanfare();
+    return;
+  }
+  const source=ac.createBufferSource();
+  const volume=ac.createGain();
+  const at=ac.currentTime;
+  const end=at+sound.buffer.duration;
+  source.buffer=sound.buffer;
+  volume.gain.setValueAtTime(0,at);
+  volume.gain.linearRampToValueAtTime(sound.gain,at+.006);
+  volume.gain.setValueAtTime(sound.gain,end-Math.min(sound.fade,sound.buffer.duration/2));
+  volume.gain.linearRampToValueAtTime(0,end);
+  source.connect(volume);
+  volume.connect(ac.destination);
+  source.onended=()=>{
+    if(rewardAudio?.source===source) rewardAudio=null;
+    source.disconnect();
+    volume.disconnect();
+  };
+  rewardAudio={source,volume};
+  source.start(at);
+}
+
 function updateBGM() {
   if (!isGameActive()) {
     bgmAudio.pause();
@@ -484,23 +549,47 @@ const MILESTONES=[
 
 function showMilestone(m) {
   if(m.at===270){
-    setOverlay('ending-overlay',true);
-    return;
+    celebrateMilestone('ending-overlay');
+  }else{
+    const icon=document.getElementById('ms-emoji');
+    const isRocket=m.emoji==='🚀';
+    icon.classList.toggle('rocket-emblem',isRocket);
+    icon.textContent=isRocket?'':m.emoji;
+    document.getElementById('ms-title').textContent=m.title;
+    document.getElementById('ms-desc').textContent=m.desc;
+    celebrateMilestone('milestone-overlay');
   }
-  const icon=document.getElementById('ms-emoji');
-  const isRocket=m.emoji==='🚀';
-  icon.classList.toggle('rocket-emblem',isRocket);
-  icon.textContent=isRocket?'':m.emoji;
-  document.getElementById('ms-title').textContent=m.title;
-  document.getElementById('ms-desc').textContent=m.desc;
-  setOverlay('milestone-overlay',true);
   vibrate([100,50,100,50,300]);
 }
 
+function celebrateMilestone(id){
+  setOverlay(id,true);
+  playRewardSound('milestone');
+  if(reduceMotion.matches) return;
+  const overlay=document.getElementById(id);
+  const confetti=document.createElement('div');
+  confetti.className='milestone-confetti';
+  confetti.setAttribute('aria-hidden','true');
+  for(let i=0;i<32;i++){
+    const piece=document.createElement('span');
+    const side=i%2===0?-1:1;
+    const fan=12+Math.random()*36;
+    piece.style.setProperty('--side',side===-1?'14%':'86%');
+    piece.style.setProperty('--dx',`${-side*fan}vw`);
+    piece.style.setProperty('--lift',`${-(14+Math.random()*43)}vh`);
+    piece.style.setProperty('--spin',`${side*(255+Math.random()*390)}deg`);
+    piece.style.setProperty('--delay',`${Math.round(Math.random()*240)}ms`);
+    piece.style.setProperty('--color',CONFETTI_COLORS[i%CONFETTI_COLORS.length]);
+    confetti.append(piece);
+  }
+  overlay.prepend(confetti);
+  setTimeout(()=>confetti.remove(),1800);
+}
 
 // ── GAME OBJECTS ──
 const ORB_RADIUS=34;
 const PARTICLE_LIMIT=48;
+const CONFETTI_COLORS=['#ff90ca','#ffe36e','#8cf4c7','#83dfff','#c2a4ff','#ffc19e'];
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 
 class Orb {
@@ -565,6 +654,7 @@ class BlackHole {
     this.phase=0;
     this.charge=0;
     this.acceptTime=0;
+    this.inflowTime=0;
   }
 
   update(dt){
@@ -572,12 +662,17 @@ class BlackHole {
     const target=dragging&&this.contains(dragging.orb.x,dragging.orb.y)?1:0;
     this.charge+=(target-this.charge)*(1-Math.pow(.76,dt));
     this.acceptTime=Math.max(0,this.acceptTime-dt);
+    if(dragging||this.acceptTime>0) this.inflowTime+=dt*(this.acceptTime>0?.035:.023);
   }
 
   draw(ctx){
     const pulse=this.acceptTime&&!reduceMotion.matches?Math.sin((1-this.acceptTime/36)*Math.PI)*.2:0;
     const rotation=reduceMotion.matches?0:Math.sin(this.phase)*.16;
     spaceArt.drawPortal(ctx,this.x,this.y,rotation,pulse,this.charge);
+    if(!reduceMotion.matches&&(dragging||this.acceptTime>0)){
+      const strength=this.acceptTime>0?Math.min(1,this.acceptTime/11):.67+this.charge*.33;
+      spaceArt.drawPortalInflow(ctx,this.x,this.y,rotation,1+pulse+this.charge*.09,this.inflowTime,strength);
+    }
     if(dragging||this.acceptTime>0){
       ctx.globalAlpha=this.acceptTime>0?.85:.24+.68*this.charge;
       ctx.strokeStyle=this.acceptTime>0?'#ffdb98':'#a4efe8';
@@ -597,6 +692,7 @@ class Particle {
     this.x=x;
     this.y=y;
     this.spark=kind==='spark';
+    this.confetti=kind==='confetti';
     const angle=Math.random()*spaceArt.TAU;
     const speed=kind==='trail'?Math.random()*.8:(this.spark?3+Math.random()*9:1+Math.random()*4);
     this.vx=Math.cos(angle)*speed;
@@ -607,6 +703,14 @@ class Particle {
     this.spriteIndex=Math.floor(Math.random()*4);
     this.spin=(Math.random()-.5)*.12;
     this.rotation=angle;
+    if(this.confetti){
+      this.vx=Math.cos(angle)*(5+Math.random()*9);
+      this.vy=-3-Math.random()*12;
+      this.decay=.017+Math.random()*.008;
+      this.scale=.69+Math.random()*.5;
+      this.spin=(Math.random()-.5)*.35;
+      this.color=CONFETTI_COLORS[Math.floor(Math.random()*CONFETTI_COLORS.length)];
+    }
   }
 
   update(dt,friction){
@@ -614,17 +718,23 @@ class Particle {
     this.y+=this.vy*dt;
     this.vx*=friction;
     this.vy*=friction;
+    if(this.confetti) this.vy+=.17*dt;
     this.life-=this.decay*dt;
     this.rotation+=this.spin*dt;
   }
 
   draw(ctx,sprites){
     ctx.globalAlpha=this.life;
-    if(this.spark){
+    if(this.spark||this.confetti){
       ctx.save();
       ctx.translate(this.x,this.y);
       ctx.rotate(this.rotation);
-      spaceArt.drawSprite(ctx,sprites.sparks[this.spriteIndex],0,0,this.scale);
+      if(this.confetti){
+        ctx.fillStyle=this.color;
+        ctx.fillRect(-3*this.scale,-5*this.scale,6*this.scale,10*this.scale);
+      }else{
+        spaceArt.drawSprite(ctx,sprites.sparks[this.spriteIndex],0,0,this.scale);
+      }
       ctx.restore();
     }else{
       spaceArt.drawSprite(ctx,sprites.mote,this.x,this.y,this.scale);
@@ -722,13 +832,22 @@ function burst(x,y,count,kind){
 const gameView=(()=>{
   const canvas=document.getElementById('playfield');
   const backdrop=document.getElementById('space-backdrop');
+  const visitors=document.getElementById('space-visitors');
+  const dust=new Image();
+  dust.decoding='async';
+  dust.addEventListener('load',()=>{if(showingGameBackdrop) paintBackdrop();});
   const ctx=canvas.getContext('2d');
   const view={width:0,height:0,available:!!ctx,syncAnimation};
   let sprites;
   let resizeRequest=0, frameId=0;
   let lastFrame;
   let running=false;
+  let showingGameBackdrop=false;
   let trailTime=0, trailX=0, trailY=0;
+
+  function paintBackdrop(){
+    spaceArt.paintBackdrop(backdrop,view.width,view.height,showingGameBackdrop,dust);
+  }
 
   function resize(){
     resizeRequest=0;
@@ -737,7 +856,7 @@ const gameView=(()=>{
     const widthChanged=width!==view.width;
     view.width=width;
     view.height=height;
-    spaceArt.paintBackdrop(backdrop,width,height);
+    paintBackdrop();
     if(!ctx||!sprites) return;
     resizePlayfield();
     if(blackHole){
@@ -762,9 +881,9 @@ const gameView=(()=>{
     blackHole.update(dt);
     blackHole.draw(ctx);
 
-    ctx.fillStyle='#fff9f6';
-    ctx.strokeStyle='#141a36';
-    ctx.lineWidth=2.75;
+    ctx.fillStyle='#152145';
+    ctx.strokeStyle='#fffdf2c4';
+    ctx.lineWidth=2.1;
     const held=dragging?.orb;
     for(const orb of orbs) orb.update(dt,view.width,orbBounds);
     separateOrbs(held);
@@ -831,7 +950,14 @@ const gameView=(()=>{
 
   function syncAnimation(){
     if(!ctx) return;
-    running=gamePhase!=='menu'&&!document.hidden&&!activeOverlay;
+    const playing=gamePhase!=='menu';
+    if(playing!==showingGameBackdrop){
+      showingGameBackdrop=playing;
+      if(playing&&!dust.getAttribute('src')) dust.src='assets/space-dust.webp';
+      paintBackdrop();
+      visitors.hidden=!playing;
+    }
+    running=playing&&!document.hidden&&!activeOverlay;
     if(running){
       if(!sprites){
         resizePlayfield();
@@ -934,9 +1060,11 @@ function handleCorrect(o){
   updateScoreDisplay();
   blackHole.acceptTime=36;
   orbs=orbs.filter(x=>x!==o);
-  burst(blackHole.x,blackHole.y,34,'spark');
-  scheduleGameEffect(()=>burst(blackHole.x,blackHole.y,12,'spark'),135);
-  playSuccessFanfare(); vibrate([80,40,80,40,200]);
+  burst(blackHole.x,blackHole.y,18,'spark');
+  burst(blackHole.x,blackHole.y,24,'confetti');
+  scheduleGameEffect(()=>burst(blackHole.x,blackHole.y,6,'confetti'),115);
+  playRewardSound('correct');
+  vibrate([45,35,70]);
   const praise=[
     '끝까지 집중하는 모습 정말 멋져! ✨',
     '포기하지 않는 모습이 정말 용감해! 🦁',
@@ -1015,6 +1143,7 @@ function startGame(mode){
   gameView.syncAnimation();
   document.getElementById('back-btn').focus({preventScroll:true});
   unlockAudio();
+  prepareRewardSounds();
 }
 
 function returnToMenu(){
@@ -1023,6 +1152,7 @@ function returnToMenu(){
   clearTimeout(gameTimer);
   clearMessage();
   endDrag();
+  stopRewardSound();
   gamePhase='menu'; currentMode=''; score=0; orbs=[]; blackHole=null; particles=[];
   updateBGM();
   gameUI.hidden=true;
@@ -1044,10 +1174,12 @@ addBtn('play-mode-btn',()=>startGame('play'));
 addBtn('rank-mode-btn',()=>startGame('rank'));
 addBtn('back-btn',()=>returnToMenu());
 addBtn('milestone-continue',()=>{
+  stopRewardSound();
   setupLevel();
   setOverlay('milestone-overlay',false);
 });
 addBtn('ending-continue',()=>{
+  stopRewardSound();
   setupLevel();
   setOverlay('ending-overlay',false);
 });

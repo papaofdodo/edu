@@ -1,15 +1,16 @@
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = `math-lab:${SCOPE}:`;
-const CACHE_NAME = `${CACHE_PREFIX}4`;
+const CACHE_NAME = `${CACHE_PREFIX}5`;
 const INDEX_URL = new URL('index.html', SCOPE).href;
 const MANIFEST_URL = new URL('manifest.json', SCOPE).href;
 const RANKINGS_URL = new URL('rankings.json', SCOPE).href;
 const ICONS = ['icon-192.png', 'icon-512.png'].map(path => new URL(path, SCOPE).href);
 const STATIC_URLS = new Set([
   ...ICONS,
-  ...['styles.css', 'game-art.js', 'assets/space-voyage-480.webp', 'assets/space-voyage-960.webp',
-    'assets/black-hole-guide-gold.webp']
-    .map(path => new URL(path, SCOPE).href)
+  ...['game.css', 'game-art.js', 'space-voyage-480.webp', 'space-voyage-960.webp',
+    'black-hole-guide-gold.webp', 'space-dust.webp', 'curious-alien.webp', 'little-comet.webp',
+    'sfx/correct.mp3', 'sfx/milestone.mp3']
+    .map(path => new URL(`assets/${path}`, SCOPE).href)
 ]);
 
 self.addEventListener('install', event => {
@@ -54,7 +55,7 @@ async function respond(request, cacheKey, networkFirst) {
 
 self.addEventListener('fetch', event => {
   const request = event.request;
-  // MP3 범위 요청과 API 호출은 브라우저가 직접 처리합니다.
+  // 오디오 범위 요청과 API 호출은 브라우저가 직접 처리합니다.
   if (request.method !== 'GET' || request.headers.has('range')) return;
   const url = new URL(request.url);
   url.search = '';

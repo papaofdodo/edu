@@ -1,11 +1,14 @@
 const spaceArt = (() => {
   const TAU = Math.PI * 2;
   const orbColors = [
-    ['#ffafd1', '#a23476', '#4d1c55'], ['#9feaff', '#2265a6', '#163060'],
-    ['#ffe4a8', '#966327', '#542f30'], ['#a0f4d2', '#23796c', '#13424e'],
-    ['#d5bcff', '#6747a7', '#37285f'], ['#ffc5b2', '#9a4b50', '#562c43']
+    ['#ffd7f1', '#ff94cd', '#df58a1'], ['#cef5ff', '#71dcff', '#369fe8'],
+    ['#fffbc4', '#ffe86f', '#f3b234'], ['#d4ffdc', '#8df6be', '#3dcc94'],
+    ['#eee2ff', '#c9abff', '#9367e7'], ['#fff0d6', '#ffc39e', '#fc8b68']
   ];
   const sparkColors = ['#ffda8b', '#98f4e8', '#d4baff', '#98caff'];
+  const inflowPaths = [
+    [-95, -73, -47, -81, -14, -17], [101, -18, 68, -12, 22, 4], [-45, 96, -56, 62, -8, 22]
+  ];
   const portalImage = new Image();
   portalImage.decoding = 'async';
   portalImage.fetchPriority = 'low';
@@ -34,19 +37,28 @@ const spaceArt = (() => {
     return gradient;
   }
 
-  function paintBackdrop(canvas, width, height) {
+  function paintBackdrop(canvas, width, height, playing, dust) {
     const ctx = canvas.getContext('2d', {alpha: false});
     if (!ctx) return;
     sizeCanvas(canvas, ctx, width, height, 1, 900_000);
-    ctx.fillStyle = '#090c22';
+    ctx.fillStyle = playing ? '#16264c' : '#090c22';
     ctx.fillRect(0, 0, width, height);
 
     const span = Math.max(width, height);
-    for (const [x, y, radius, color] of [
+    const clouds = playing ? [
+      [.16, .86, .58, '#343659'], [.95, .62, .52, '#1f465c'], [.5, .45, .48, '#18274e']
+    ] : [
       [.77, .24, .69, '#202a5a'], [.14, .88, .52, '#1b1741'], [.56, .58, .36, '#151e47']
-    ]) {
+    ];
+    for (const [x, y, radius, color] of clouds) {
       ctx.fillStyle = radial(ctx, x * width, y * height, radius * span, [[0, color], [1, 'transparent']]);
       ctx.fillRect(0, 0, width, height);
+    }
+    if (playing && dust?.complete && dust.naturalWidth) {
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = .86;
+      ctx.drawImage(dust, 0, 0, width, height);
+      ctx.globalCompositeOperation = 'source-over';
     }
 
     // 같은 화면에서 별의 위치를 유지해 크기 변경 중 깜빡임을 줄인다.
@@ -79,21 +91,21 @@ const spaceArt = (() => {
     return {source: canvas, size};
   }
 
-  function paintOrb(ctx, [rim, body, shadow]) {
-    disk(ctx, 0, 0, 49, radial(ctx, 0, 0, 49, [[.59, `${rim}45`], [1, `${rim}00`]]));
-    disk(ctx, 0, 0, 34, radial(ctx, -15, -21, 60, [[0, '#f1f2ff'], [.24, rim], [.48, body], [.84, shadow], [1, '#0f1734']]));
+  function paintOrb(ctx, [light, body, rim]) {
+    disk(ctx, 0, 0, 50, radial(ctx, 0, 0, 50, [[.6, `${body}79`], [.78, `${body}28`], [1, `${body}00`]]));
+    disk(ctx, 0, 0, 34, radial(ctx, -15, -21, 62, [[0, '#fffefb'], [.29, light], [.63, body], [.91, rim], [1, body]]));
     ctx.beginPath();
     ctx.arc(0, 0, 33, 0, TAU);
     const edge = ctx.createLinearGradient(-24, -28, 21, 28);
-    for (const [offset, color] of [[0, '#ffffffdc'], [.45, `${rim}96`], [.77, `${rim}34`], [1, rim]]) edge.addColorStop(offset, color);
+    for (const [offset, color] of [[0, '#fffffff2'], [.42, light], [.68, `${light}58`], [1, `${light}f0`]]) edge.addColorStop(offset, color);
     ctx.strokeStyle = edge;
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.beginPath();
     ctx.ellipse(-11, -19, 10, 3, -.56, 0, TAU);
-    ctx.fillStyle = '#ffffff69';
+    ctx.fillStyle = '#ffffffa6';
     ctx.fill();
-    disk(ctx, 22, 14, 1.7, `${rim}cf`);
+    disk(ctx, 22, 14, 1.7, '#ffffffc9');
   }
 
   function paintPortalRings(ctx) {
@@ -187,5 +199,40 @@ const spaceArt = (() => {
     ctx.restore();
   }
 
-  return {TAU, sizeCanvas, paintBackdrop, getSprites, drawSprite, drawPortal};
+  function curvePoint(start, control, end, t) {
+    const rest = 1 - t;
+    return rest * rest * start + 2 * t * rest * control + t * t * end;
+  }
+
+  function drawPortalInflow(ctx, x, y, rotation, scale, time, strength) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rotation);
+    ctx.scale(scale, scale);
+    ctx.lineCap = 'round';
+    inflowPaths.forEach(([sx, sy, cx, cy, ex, ey], lane) => {
+      const head = (time + lane * .31) % 1;
+      const tail = Math.max(0, head - .18);
+      const mx = curvePoint(sx, cx, ex, head);
+      const my = curvePoint(sy, cy, ey, head);
+      ctx.beginPath();
+      ctx.moveTo(curvePoint(sx, cx, ex, tail), curvePoint(sy, cy, ey, tail));
+      const mid = (head + tail) / 2;
+      ctx.lineTo(curvePoint(sx, cx, ex, mid), curvePoint(sy, cy, ey, mid));
+      ctx.lineTo(mx, my);
+      const alpha = strength * Math.min(1, head * 9, (1 - head) * 7);
+      ctx.globalAlpha = alpha * .46;
+      ctx.strokeStyle = '#f9a13e';
+      ctx.lineWidth = 5.5;
+      ctx.stroke();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = '#ffe7a2';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      disk(ctx, mx, my, 2.15, '#fff5c8');
+    });
+    ctx.restore();
+  }
+
+  return {TAU, sizeCanvas, paintBackdrop, getSprites, drawSprite, drawPortal, drawPortalInflow};
 })();
