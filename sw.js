@@ -1,17 +1,22 @@
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = `math-lab:${SCOPE}:`;
-const CACHE_NAME = `${CACHE_PREFIX}1`;
+const CACHE_NAME = `${CACHE_PREFIX}4`;
 const INDEX_URL = new URL('index.html', SCOPE).href;
 const MANIFEST_URL = new URL('manifest.json', SCOPE).href;
 const RANKINGS_URL = new URL('rankings.json', SCOPE).href;
 const ICONS = ['icon-192.png', 'icon-512.png'].map(path => new URL(path, SCOPE).href);
-const P5_URL = 'https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.3/p5.min.js';
-const STATIC_URLS = new Set([...ICONS, P5_URL]);
+const STATIC_URLS = new Set([
+  ...ICONS,
+  ...['styles.css', 'game-art.js', 'assets/space-voyage-480.webp', 'assets/space-voyage-960.webp',
+    'assets/black-hole-guide-gold.webp']
+    .map(path => new URL(path, SCOPE).href)
+]);
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     await cache.addAll([INDEX_URL, MANIFEST_URL, RANKINGS_URL, ...STATIC_URLS]);
+    await self.skipWaiting();
   })());
 });
 

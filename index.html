@@ -4,347 +4,150 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="description" content="도도의 숫자놀이 - 별을 모으며 즐겁게 수학을 연습해요!">
-<meta name="theme-color" content="#7c3aed">
+<meta name="theme-color" content="#090c22">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="도도의 숫자놀이">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.json?v=20260803-responsive">
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>🚀 도도의 숫자놀이</title>
-<style>
-:root{--safe-top:0px;--safe-right:0px;--safe-bottom:0px;--safe-left:0px}
-@supports (padding-top:env(safe-area-inset-top)){
-  :root{--safe-top:env(safe-area-inset-top);--safe-right:env(safe-area-inset-right);--safe-bottom:env(safe-area-inset-bottom);--safe-left:env(safe-area-inset-left)}
-}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-button{touch-action:manipulation}
-html,body{touch-action:none;overscroll-behavior:none;-ms-touch-action:none}
-html,body{width:100%;height:100%;min-height:100%;overflow:hidden;background:#000}
-@supports (height:100dvh){html,body{height:100dvh;min-height:100dvh}}
-canvas{display:block}
-body{font-family:'Arial Rounded MT Bold','Nunito',sans-serif}
-    #question-banner{position:fixed;top:calc(80px + var(--safe-top));left:50%;transform:translateX(-50%);background:rgba(22,15,58,0.9);backdrop-filter:blur(8px);border:3px solid rgba(255,255,255,0.72);border-radius:30px;padding:18px 40px;font-size:clamp(32px,8vw,56px);color:#fff3a3;text-align:center;pointer-events:none;text-shadow:none;box-shadow:0 8px 24px rgba(0,0,0,0.35);white-space:nowrap;z-index:10;font-weight:bold}
-#message-box{position:fixed;bottom:calc(120px + var(--safe-bottom));left:50%;transform:translateX(-50%);font-size:clamp(17px,4.8vw,28px);color:#fff6b3;text-align:center;pointer-events:none;opacity:0;transition:opacity 0.25s;text-shadow:0 0 8px rgba(255,255,255,0.95),0 0 18px rgba(251,191,36,0.85),0 0 34px rgba(125,211,252,0.75);white-space:nowrap;z-index:10;font-weight:bold}
-#message-box.message-correct{animation:message-twinkle 0.9s ease-out}
-#message-box.message-wrong{color:#ffe4a3;text-shadow:0 0 8px rgba(255,255,255,0.8),0 0 18px rgba(251,191,36,0.65)}
-@keyframes message-twinkle{0%{transform:translateX(-50%) scale(0.96);filter:brightness(1)}35%{transform:translateX(-50%) scale(1.06);filter:brightness(1.55)}65%{transform:translateX(-50%) scale(1.01);filter:brightness(1.25)}100%{transform:translateX(-50%) scale(1);filter:brightness(1)}}
-#score-display{position:fixed;top:calc(15px + var(--safe-top));right:calc(15px + var(--safe-right));font-size:18px;color:#ffffff;pointer-events:none;z-index:10;text-shadow:0 0 10px rgba(255,215,0,0.5);font-weight:bold}
-#message-box{width:max-content;max-width:calc(100% - var(--safe-left) - var(--safe-right) - 24px);white-space:normal}
-/* INTRO */
-#intro-screen{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 30%,#1a0a4a 0%,#0d0628 40%,#050015 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(24px + var(--safe-top)) calc(24px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(24px + var(--safe-left));overflow:hidden}
-#intro-screen{transition:opacity 0.6s}
-#intro-screen.leaving{opacity:0;visibility:hidden;transition:opacity 0.7s,visibility 0s 0.7s}
-#intro-screen.leaving,#intro-screen.leaving *{pointer-events:none}
-    /* 인트로 별빛 우주 배경 애니메이션 */
-    #intro-stars-canvas{position:absolute;inset:0;z-index:0;pointer-events:none}
-    #intro-screen>*:not(#intro-stars-canvas){position:relative;z-index:1}
-#intro-screen .rocket{font-size:clamp(60px,14vw,96px);animation:float 2.5s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
-    #intro-screen h1{font-size:clamp(27px,7vw,46px);color:#e6fbff;text-shadow:0 2px 0 rgba(2,6,23,0.85),0 0 10px rgba(56,189,248,0.65),0 0 18px rgba(251,191,36,0.35);text-align:center;margin:14px 0 12px;animation:intro-alert 2.4s ease-in-out infinite}
-#intro-screen p{font-size:clamp(15px,4.1vw,22px);color:#e9fbff;text-shadow:0 1px 0 rgba(2,6,23,0.8),0 0 7px rgba(125,211,252,0.35);text-align:center;line-height:1.72;max-width:500px}
-@keyframes intro-alert{0%,100%{transform:scale(1);filter:brightness(1)}12%{transform:scale(1.018);filter:brightness(1.22)}18%{transform:scale(1);filter:brightness(1)}24%{transform:scale(1.012);filter:brightness(1.14)}32%{transform:scale(1);filter:brightness(1)}}
-/* MODE SELECT */
-.mode-select-btns{width:min(92vw,520px);display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-top:26px}
-.mode-primary-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.mode-secondary-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.mode-select-btn{border:none;border-radius:18px;padding:16px 18px;font-family:'Arial Rounded MT Bold',sans-serif;font-size:clamp(15px,3.7vw,22px);color:#fff;cursor:pointer;pointer-events:all;transition:transform 0.15s,box-shadow 0.15s,background 0.15s;box-shadow:0 12px 28px rgba(0,0,0,0.28);min-height:58px;text-align:center}
-.mode-select-btn:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(0,0,0,0.34)}
-.mode-select-btn:active{transform:scale(0.98)}
-.mode-primary{min-height:76px;font-size:clamp(16px,4.2vw,25px)}
-.mode-secondary{min-height:48px;padding:11px 10px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);font-size:clamp(12px,3.1vw,15px);box-shadow:none;color:rgba(255,255,255,0.9)}
-#play-mode-btn{background:linear-gradient(135deg,#059669,#0891b2)}
-#rank-mode-btn{background:linear-gradient(135deg,#7c3aed,#db2777)}
-#board-btn{color:#ffd700;border-color:rgba(255,215,0,0.45);background:rgba(255,215,0,0.13)}
-#app-info-btn{background:rgba(255,255,255,0.08)}
-#pwa-install-btn{background:rgba(3,105,161,0.22);color:#c7ecff}
-@media (max-width:420px){
-  #intro-screen{padding:calc(20px + var(--safe-top)) calc(20px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(20px + var(--safe-left))}
-  .mode-select-btns{width:min(94vw,520px);gap:10px;margin-top:22px}
-  .mode-primary-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-  .mode-secondary-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .mode-select-btn{border-radius:16px;padding:13px 8px}
-  .mode-primary{min-height:64px}
-  .mode-secondary{min-height:46px;padding:9px 5px;font-size:clamp(11px,2.8vw,13px)}
-}
-@media (orientation:landscape) and (max-height:500px){
-  #intro-screen{justify-content:center;padding:calc(12px + var(--safe-top)) calc(18px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(18px + var(--safe-left))}
-  #intro-screen .rocket{display:none}
-  #intro-screen h1{font-size:clamp(26px,5.2vw,34px);margin:0 0 6px}
-  #intro-screen p{font-size:clamp(12px,2.7vw,16px);line-height:1.35;max-width:520px}
-  .mode-select-btns{width:min(72vw,520px);gap:8px;margin-top:12px}
-  .mode-primary-actions{gap:8px}
-  .mode-secondary-actions{gap:8px}
-  .mode-select-btn{border-radius:14px;padding:8px 8px;min-height:44px}
-  .mode-primary{min-height:48px;font-size:clamp(15px,3vw,20px)}
-  .mode-secondary{min-height:44px;padding:6px 6px;font-size:clamp(10px,2.2vw,12px)}
-  #last-updated{margin-top:8px !important;margin-bottom:0 !important;font-size:10px !important}
-}
-/* TOP BUTTONS */
-#back-btn,#rank-open-btn{position:fixed;top:calc(15px + var(--safe-top));border-radius:20px;padding:8px 16px;min-height:44px;font-family:'Arial Rounded MT Bold',sans-serif;font-size:15px;color:#fff;cursor:pointer;pointer-events:all;backdrop-filter:blur(8px);transition:background 0.2s;z-index:20;display:none}
-#back-btn{left:calc(15px + var(--safe-left));background:rgba(255,255,255,0.15);border:2px solid rgba(255,255,255,0.3)}
-#rank-open-btn{left:calc(110px + var(--safe-left));background:rgba(255,215,0,0.18);border:2px solid rgba(255,215,0,0.6);color:#ffd700;box-shadow:0 0 10px rgba(255,215,0,0.3)}
-#lives-display{position:fixed;top:calc(45px + var(--safe-top));right:calc(15px + var(--safe-right));font-size:20px;pointer-events:none;z-index:10;text-shadow:0 0 10px rgba(0,0,0,0.8)}
-@media (max-width:360px) and (orientation:portrait){
-  #back-btn,#rank-open-btn{padding:8px 9px;font-size:13px}
-  #rank-open-btn{left:calc(88px + var(--safe-left))}
-  #score-display{font-size:15px}
-  #lives-display{font-size:17px}
-}
-/* PLAY SETTINGS */
-#play-settings{position:fixed;bottom:calc(20px + var(--safe-bottom));left:calc(20px + var(--safe-left));display:none;flex-direction:column;gap:8px;z-index:20}
-.setting-row{display:flex;gap:8px;align-items:center}
-.setting-label{font-size:13px;color:rgba(255,255,255,0.6);min-width:40px}
-.setting-btn{background:rgba(255,255,255,0.1);border:2px solid rgba(255,255,255,0.2);border-radius:14px;padding:6px 13px;min-height:44px;font-family:'Arial Rounded MT Bold',sans-serif;font-size:13px;color:#fff;cursor:pointer;pointer-events:all;transition:all 0.2s}
-.setting-btn.active{background:linear-gradient(135deg,rgba(124,58,237,0.6),rgba(219,39,119,0.5));border-color:rgba(200,100,255,0.7)}
-/* MILESTONE */
-#milestone-overlay{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);flex-direction:column}
-#milestone-overlay .ms-emoji{font-size:clamp(70px,17vw,110px);animation:bounce-ms 0.6s ease-in-out infinite alternate}
-@keyframes bounce-ms{from{transform:translateY(0)}to{transform:translateY(-18px)}}
-#milestone-overlay h2{font-size:clamp(22px,5.5vw,40px);color:#fff;text-shadow:0 0 30px #ffd700;text-align:center;margin:12px 20px}
-#milestone-overlay p{font-size:clamp(14px,3.5vw,22px);color:rgba(255,255,255,0.9);text-align:center;margin:0 24px 24px;line-height:1.6;max-width:480px}
-#milestone-continue{background:linear-gradient(135deg,#059669,#0891b2);border:none;border-radius:28px;padding:14px 40px;font-family:'Arial Rounded MT Bold',sans-serif;font-size:clamp(16px,4vw,24px);color:#fff;cursor:pointer;pointer-events:all;box-shadow:0 0 30px rgba(5,150,105,0.4)}
-/* RANK OVERLAY */
-#rank-overlay{position:fixed;inset:0;z-index:105;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.85);backdrop-filter:blur(10px)}
-#rank-panel{background:linear-gradient(145deg,#1a0a3e,#0a1a3e);border:2px solid rgba(255,215,0,0.4);border-radius:28px;padding:28px 24px;width:min(92vw,420px);max-height:calc(100vh - var(--safe-top) - var(--safe-bottom) - 32px);overflow:hidden;display:flex;flex-direction:column;color:#fff;text-align:center;box-shadow:0 0 60px rgba(255,215,0,0.2)}
-    /* 랭킹 리스트 스크롤 영역 */
-    .rank-list-wrapper{flex:1;overflow-y:auto !important;-webkit-overflow-scrolling:touch;touch-action:pan-y !important;max-height:50vh;margin-bottom:12px;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(255,215,0,0.3) transparent}
-    .rank-list-wrapper::-webkit-scrollbar{width:6px}
-    .rank-list-wrapper::-webkit-scrollbar-track{background:transparent}
-    .rank-list-wrapper::-webkit-scrollbar-thumb{background:rgba(255,215,0,0.3);border-radius:3px}
-    .rank-list-wrapper::-webkit-scrollbar-thumb:hover{background:rgba(255,215,0,0.5)}
-    .rank-list, .rank-item{touch-action:pan-y !important}
-#rank-panel h3{font-size:clamp(18px,5vw,26px);color:#ffd700;text-shadow:0 0 20px rgba(255,215,0,0.6);margin-bottom:20px}
-.rank-list{list-style:none;margin-bottom:16px;padding:0}
-.rank-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;margin-bottom:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);font-size:clamp(12px,3vw,15px)}
-.rank-item.top1{background:rgba(255,215,0,0.15);border-color:rgba(255,215,0,0.4)}
-.rank-item.top2{background:rgba(192,192,192,0.12);border-color:rgba(192,192,192,0.3)}
-.rank-item.top3{background:rgba(205,127,50,0.12);border-color:rgba(205,127,50,0.3)}
-.rank-medal{font-size:18px;width:24px;text-align:center}
-.rank-name{flex:1;text-align:left}
-.rank-score{color:#ffd700;font-size:clamp(14px,3.5vw,18px);font-weight:bold}
-.rank-mode-badge{font-size:10px;color:rgba(255,255,255,0.4);padding:2px 6px;border:1px solid rgba(255,255,255,0.15);border-radius:8px}
-.rank-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
-.rank-btn-action{border:2px solid rgba(255,255,255,0.2);border-radius:20px;padding:10px 22px;font-family:'Arial Rounded MT Bold',sans-serif;font-size:14px;color:#fff;cursor:pointer;pointer-events:all;transition:opacity 0.2s}
-#rank-save-btn{background:linear-gradient(135deg,#7c3aed,#db2777);border-color:transparent}
-.rank-btn-action:active{opacity:0.75}
-#rank-status{font-size:12px;color:rgba(255,255,255,0.4);min-height:18px}
-/* SAVE OVERLAY */
-#save-overlay{position:fixed;inset:0;z-index:106;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px)}
-#save-panel{background:linear-gradient(145deg,#1a0a3e,#0a1a3e);border:2px solid rgba(160,100,255,0.5);border-radius:28px;padding:32px 28px;width:min(90vw,360px);max-height:calc(100vh - var(--safe-top) - var(--safe-bottom) - 32px);overflow-y:auto;touch-action:pan-y;color:#fff;text-align:center;box-shadow:0 0 60px rgba(120,60,255,0.4)}
-#save-panel h3{font-size:clamp(17px,4.5vw,24px);margin-bottom:8px;text-shadow:0 0 20px #a06aff}
-#save-panel p{font-size:14px;color:rgba(255,255,255,0.65);margin-bottom:18px}
-#player-name-input{width:100%;padding:13px 16px;border-radius:14px;border:2px solid rgba(160,100,255,0.5);background:rgba(255,255,255,0.08);color:#fff;font-family:'Arial Rounded MT Bold',sans-serif;font-size:clamp(15px,4vw,19px);text-align:center;outline:none;margin-bottom:16px}
-#player-name-input::placeholder{color:rgba(255,255,255,0.3)}
-#player-name-input{touch-action:auto;-webkit-user-select:text;user-select:text}
-#player-name-input:focus-visible{outline:2px solid #cbaaff}
-#save-status:not(:empty){color:#ffe4a3;margin-bottom:12px}
-.save-btns{display:flex;gap:10px;justify-content:center}
-#save-confirm-btn{background:linear-gradient(135deg,#7c3aed,#db2777);border:none;border-radius:18px;padding:12px 28px;min-height:48px;font-family:'Arial Rounded MT Bold',sans-serif;font-size:15px;color:#fff;cursor:pointer;pointer-events:all}
-#save-cancel-btn{background:rgba(255,255,255,0.1);border:2px solid rgba(255,255,255,0.2);border-radius:18px;padding:12px 22px;min-height:48px;font-family:'Arial Rounded MT Bold',sans-serif;font-size:15px;color:#fff;cursor:pointer;pointer-events:all}
-/* PWA 설치 버튼 스타일 */
-#pwa-install-btn:active{transform:scale(0.95)}
-/* 바로가기 가이드 모달 스타일 */
-#pwa-guide-overlay{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px)}
-#pwa-guide-panel{background:linear-gradient(145deg,#1e1b4b,#0f172a);border:2px solid rgba(255,215,0,0.4);border-radius:28px;padding:28px 24px;width:min(92vw,370px);max-height:calc(100vh - var(--safe-top) - var(--safe-bottom) - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;color:#fff;text-align:center;box-shadow:0 0 60px rgba(120,60,255,0.4)}
-#pwa-guide-panel h3{font-size:20px;margin-bottom:14px;color:#ffd700;text-shadow:0 0 15px rgba(255,215,0,0.5)}
-#pwa-guide-panel p{font-size:14px;color:rgba(255,255,255,0.85);line-height:1.7;margin-bottom:20px;text-align:left}
-#pwa-guide-close-btn{background:linear-gradient(135deg,#7c3aed,#db2777);border:none;border-radius:18px;padding:12px 24px;min-height:48px;font-family:'Arial Rounded MT Bold',sans-serif;font-size:15px;color:#fff;cursor:pointer;width:100%;font-weight:bold}
-/* 랭킹 스크롤 버튼 스타일 */
-.rank-scroll-btn {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 16px;
-  color: #ffd700;
-  padding: 8px 0;
-  font-family: 'Arial Rounded MT Bold', sans-serif;
-  font-size: 14px;
-  cursor: pointer;
-  pointer-events: all;
-  width: 100%;
-  margin: 4px 0;
-  transition: background 0.15s, transform 0.1s;
-  font-weight: bold;
-  min-height: 44px;
-  box-shadow: 0 0 10px rgba(0,0,0,0.3);
-}
-.rank-scroll-btn:active {
-  background: rgba(255, 215, 0, 0.25);
-  transform: scale(0.98);
-}
-/* ENDING OVERLAY */
-#ending-overlay{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#1a0a00 0%,#000510 100%);flex-direction:column;padding:24px;text-align:center}
-#ending-overlay .end-emoji{font-size:clamp(70px,18vw,120px);animation:end-pulse 1.5s ease-in-out infinite alternate}
-@keyframes end-pulse{from{transform:scale(1) rotate(-5deg)}to{transform:scale(1.1) rotate(5deg)}}
-#ending-overlay h1{font-size:clamp(24px,6vw,44px);color:#ffd700;text-shadow:0 0 40px #ffd700;margin:16px 0 12px}
-#ending-overlay p{font-size:clamp(14px,3.5vw,22px);color:rgba(255,255,255,0.9);line-height:1.7;max-width:500px;margin-bottom:24px}
-#ending-continue{background:linear-gradient(135deg,#b45309,#ffd700);border:none;border-radius:30px;padding:16px 44px;font-family:'Arial Rounded MT Bold',sans-serif;font-size:clamp(18px,4.5vw,28px);color:#000;cursor:pointer;pointer-events:all;font-weight:bold;box-shadow:0 0 50px rgba(255,215,0,0.5);animation:pulse-end 2s ease-in-out infinite}
-@keyframes pulse-end{0%,100%{box-shadow:0 0 50px rgba(255,215,0,0.5)}50%{box-shadow:0 0 80px rgba(255,215,0,0.9)}}
-
-/* 전체화면 PWA의 노치, 상태 표시줄, 홈 인디케이터 안전 영역 */
-#milestone-overlay,#rank-overlay,#save-overlay,#pwa-guide-overlay,#ending-overlay,#app-info-overlay{padding:calc(12px + var(--safe-top)) calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left))}
-#app-info-overlay>div{max-height:calc(100vh - var(--safe-top) - var(--safe-bottom) - 32px) !important;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-@supports (height:100dvh){
-  #rank-panel,#save-panel,#pwa-guide-panel{max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 32px)}
-  #app-info-overlay>div{max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 32px) !important}
-}
-
-/* 낮은 가로형 휴대폰: 게임 중앙 영역과 랭킹 목록을 모두 확보 */
-@media (orientation:landscape) and (max-height:500px){
-  #question-banner{top:calc(48px + var(--safe-top));padding:4px 22px;border-width:2px;border-radius:22px;font-size:clamp(26px,5vw,38px)}
-  #message-box{bottom:calc(56px + var(--safe-bottom));max-width:72vw;white-space:normal;font-size:clamp(16px,2.8vw,22px)}
-  #back-btn,#rank-open-btn{top:calc(8px + var(--safe-top));padding:6px 14px}
-  #back-btn{left:calc(10px + var(--safe-left))}
-  #rank-open-btn{left:calc(104px + var(--safe-left))}
-  #score-display{top:calc(10px + var(--safe-top));right:calc(12px + var(--safe-right));font-size:16px}
-  #lives-display{top:calc(38px + var(--safe-top));right:calc(12px + var(--safe-right));font-size:18px}
-  #play-settings{bottom:calc(8px + var(--safe-bottom));left:calc(10px + var(--safe-left))}
-  #settings-panel{max-height:calc(100vh - var(--safe-top) - var(--safe-bottom) - 64px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-  #rank-panel{width:min(92vw,560px);max-height:calc(100vh - var(--safe-top) - var(--safe-bottom) - 16px);padding:10px 16px;border-radius:20px}
-  #rank-panel h3{font-size:22px;margin-bottom:4px}
-  .rank-list-wrapper{min-height:64px;max-height:none;margin-bottom:2px}
-  .rank-list{margin-bottom:0}
-  .rank-scroll-btn{padding:5px 0;margin:2px 0}
-  .rank-btns{gap:8px;margin-bottom:2px}
-  .rank-btn-action{min-height:44px;padding:7px 16px}
-  #rank-status{min-height:12px;font-size:10px}
-  #pwa-guide-panel{width:min(86vw,520px);padding:14px 18px;border-radius:20px}
-  #pwa-guide-panel h3{font-size:18px;margin-bottom:8px}
-  #pwa-guide-panel p{font-size:13px;line-height:1.45;margin-bottom:10px}
-  #save-panel{padding:16px 22px;border-radius:20px}
-  #milestone-overlay .ms-emoji,#ending-overlay .end-emoji{font-size:50px}
-  #milestone-overlay h2,#ending-overlay h1{font-size:24px;margin:4px 12px}
-  #milestone-overlay p,#ending-overlay p{font-size:13px;line-height:1.35;margin-bottom:8px}
-  #milestone-continue,#ending-continue{min-height:44px;padding:8px 28px;font-size:17px}
-}
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="intro-screen">
-  <canvas id="intro-stars-canvas"></canvas>
-  <div class="rocket">🚀</div>
-  <h1>우주가 어두워졌어요!</h1>
-  <p>나쁜 우주 괴물이 별들을 훔쳐갔어요.<br>마법 숫자를 풀어서<br>✨ <strong>별을 되찾아 우주를 구해요!</strong><br><span style="font-size:0.8em;color:rgba(255,255,255,0.6)">별 10개마다 특별한 일이 일어나요 🌠</span></p>
-  <div class="mode-select-btns" aria-label="모드 선택">
-    <div class="mode-primary-actions">
-      <button class="mode-select-btn mode-primary" id="play-mode-btn">🎮 놀이 모드</button>
-      <button class="mode-select-btn mode-primary" id="rank-mode-btn">🏆 랭킹 모드</button>
-    </div>
-    <div class="mode-secondary-actions">
-      <button class="mode-select-btn mode-secondary" id="board-btn">📋 랭킹 게시판</button>
-      <button id="app-info-btn" class="mode-select-btn mode-secondary">📱 앱 정보</button>
-      <button id="pwa-install-btn" class="mode-select-btn mode-secondary">앱 설치</button>
-    </div>
+<canvas id="space-backdrop" aria-hidden="true"></canvas>
+<canvas id="playfield" aria-hidden="true" hidden></canvas>
+<section id="intro-screen" aria-labelledby="intro-title">
+  <div class="intro-art">
+    <img src="assets/space-voyage-960.webp"
+      srcset="assets/space-voyage-480.webp 480w, assets/space-voyage-960.webp 960w"
+      sizes="(max-width: 720px) and (orientation: portrait) min(460px, 92vw), min(48vw, 75vh)"
+      width="960" height="960" fetchpriority="high"
+      alt="고리 행성 옆에서 별빛을 따라 날아가는 우주선">
   </div>
-  <!-- 최근 업데이트 일자 표기 (절대 좌표 대신 마진 배치로 변경하여 화면 잘림 현상 방지) -->
-  <div id="last-updated" style="margin-top:20px;margin-bottom:10px;font-size:11px;color:rgba(255,255,255,0.45);font-family:sans-serif;pointer-events:none;text-align:center;width:100%;letter-spacing:0.5px;z-index:2">
-    최근 업데이트 확인 중...
+  <main class="intro-content">
+    <h1 class="intro-title" id="intro-title">도도의 <span>숫자놀이</span></h1>
+    <p class="intro-story"><strong>우주 괴물이 훔쳐간 별을 찾아요!</strong>마법 숫자를 풀고 사라진 별을 되찾아요.</p>
+    <div class="mode-select-btns" aria-label="모드 선택">
+      <div class="mode-primary-actions">
+        <button class="mode-primary" id="play-mode-btn">
+          <span class="mode-icon play-symbol" aria-hidden="true"></span>
+          <span class="mode-title">놀이 모드</span>
+          <span class="mode-detail">내 속도로 연습하기</span>
+        </button>
+        <button class="mode-primary" id="rank-mode-btn">
+          <span class="mode-icon" aria-hidden="true">✦</span>
+          <span class="mode-title">랭킹 모드</span>
+          <span class="mode-detail">최고 기록에 도전하기</span>
+        </button>
+      </div>
+      <div class="mode-secondary-actions">
+        <button id="board-btn" class="mode-secondary">랭킹 게시판</button>
+        <button id="app-info-btn" class="mode-secondary">앱 정보</button>
+        <button id="pwa-install-btn" class="mode-secondary">앱 설치</button>
+      </div>
+    </div>
+    <p class="intro-note"><span aria-hidden="true">✦</span> 별 10개마다 새로운 우주 모험이 열려요.</p>
+    <p id="last-updated" role="status">최근 업데이트 확인 중...</p>
+  </main>
+</section>
+
+<div id="game-ui" hidden>
+  <nav class="game-nav" aria-label="게임 메뉴">
+    <button id="back-btn">‹ 모드</button>
+    <button id="rank-open-btn" hidden>기록 저장</button>
+  </nav>
+  <div class="game-stats">
+    <div id="score-display" aria-label="모은 별"><span class="score-star" aria-hidden="true">✦</span><span id="score-value">0</span><span id="score-detail"></span></div>
+    <div id="lives-display" hidden></div>
+  </div>
+  <div id="question-banner" aria-live="polite"></div>
+  <div id="portal-hint">정답 구슬을 끌어다 놓아요</div>
+  <div id="message-box" role="status"></div>
+  <div id="play-settings" hidden>
+    <button id="settings-toggle-btn" aria-expanded="false" aria-controls="settings-panel">⚙ 설정</button>
+    <div id="settings-panel" hidden>
+      <div class="setting-row" role="group" aria-label="난이도">
+        <span class="setting-label" aria-hidden="true">난이도</span>
+        <button class="setting-btn active" data-diff="1" id="d1" aria-pressed="true">1</button>
+        <button class="setting-btn" data-diff="2" id="d2" aria-pressed="false">2</button>
+        <button class="setting-btn" data-diff="3" id="d3" aria-pressed="false">3</button>
+        <button class="setting-btn" data-diff="4" id="d4" aria-pressed="false">4</button>
+        <button class="setting-btn" data-diff="5" id="d5" aria-pressed="false">5</button>
+      </div>
+      <div class="setting-row" role="group" aria-label="종류">
+        <span class="setting-label" aria-hidden="true">종류</span>
+        <button class="setting-btn active" data-op="add" id="op-add" aria-pressed="true">덧셈</button>
+        <button class="setting-btn" data-op="sub" id="op-sub" aria-pressed="false">뺄셈</button>
+        <button class="setting-btn" data-op="both" id="op-both" aria-pressed="false">랜덤</button>
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- 통합 앱 설치 안내 모달 -->
-<div id="pwa-guide-overlay">
-  <div id="pwa-guide-panel">
-    <h3 id="pwa-guide-title">📱 앱 설치 안내</h3>
-    <p id="pwa-guide-text">
-      매번 주소를 입력하지 않고, 바탕화면에 안전한 앱 아이콘 바로가기를 만들어 보아요! 🚀<br><br>
-      
-      <strong>🤖 안드로이드 (크롬 / 삼성인터넷)</strong><br>
-      1. 브라우저 우측 상단이나 하단의 <strong>메뉴 버튼</strong>(점 3개 <span style="font-size:1.1em">⋮</span> 또는 선 3개 <span style="font-size:1.1em">☰</span>)을 누릅니다.<br>
-      2. <strong>'홈 화면에 추가'</strong> 메뉴를 찾아 선택해 주세요.<br><br>
-      
-      <strong>🍎 아이폰 (Safari)</strong><br>
-      1. 사파리 브라우저 하단의 <strong>공유 버튼</strong>(<span style="font-size:1.1em">📤</span>)을 눌러주세요.<br>
-      2. 메뉴 창을 위로 올려 <strong>'홈 화면에 추가'</strong>(<span style="font-size:1.1em">➕</span>)를 터치해 주세요.<br><br>
-      
-      <span style="color:#ffd700">★ 브라우저 기본 기능이므로 경고 메시지가 전혀 없으며 100% 안전하게 아이콘이 생성됩니다! ⭐</span>
-    </p>
-    <div id="pwa-browser-actions" style="display:none;gap:10px;margin-bottom:12px">
-      <button id="open-chrome-btn" style="flex:1;background:linear-gradient(135deg,#0369a1,#0284c7);border:none;border-radius:18px;padding:12px 10px;color:#fff;font-family:'Arial Rounded MT Bold',sans-serif;font-size:14px;font-weight:bold;cursor:pointer">크롬으로 열기</button>
-      <button id="open-samsung-btn" style="flex:1;background:linear-gradient(135deg,#1d4ed8,#7c3aed);border:none;border-radius:18px;padding:12px 10px;color:#fff;font-family:'Arial Rounded MT Bold',sans-serif;font-size:14px;font-weight:bold;cursor:pointer">삼성인터넷</button>
-    </div>
-    <button id="pwa-guide-close-btn">확인! 👍</button>
+<div id="milestone-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ms-title" hidden>
+  <div class="dialog-panel celebration-panel">
+    <div id="ms-emoji" class="celebration-icon" aria-hidden="true">🚀</div>
+    <h2 id="ms-title">우주선이 날아올랐어요!</h2>
+    <p id="ms-desc">별 10개를 모았어요!</p>
+    <button id="milestone-continue" class="panel-action" data-initial-focus>계속 모으기</button>
   </div>
 </div>
-<div id="question-banner" style="display:none"></div>
-<div id="message-box"></div>
-<div id="score-display" style="display:none">⭐ 0</div>
-<div id="lives-display" style="display:none"></div>
-<button id="back-btn">🏠 모드</button>
-<button id="rank-open-btn">💾 기록 저장</button>
-<!-- 앱 정보 버튼은 mode-select-btns 내부로 이동했으며, 이 고정 버튼은 제거되었습니다 -->
-<div id="play-settings">
-  <button id="settings-toggle-btn" class="setting-btn" style="width:fit-content; background:rgba(255,255,255,0.15); box-shadow:0 0 10px rgba(0,0,0,0.5); font-size:14px; padding:8px 16px;">⚙️ 설정</button>
-  <div id="settings-panel" style="display:none; flex-direction:column; gap:8px; margin-top:8px; background:rgba(0,0,0,0.6); padding:12px; border-radius:16px; border:1px solid rgba(255,255,255,0.2); backdrop-filter:blur(8px);">
-    <div class="setting-row">
-      <span class="setting-label">난이도</span>
-      <button class="setting-btn active" data-diff="1" id="d1">1</button>
-      <button class="setting-btn" data-diff="2" id="d2">2</button>
-      <button class="setting-btn" data-diff="3" id="d3">3</button>
-      <button class="setting-btn" data-diff="4" id="d4">4</button>
-      <button class="setting-btn" data-diff="5" id="d5">5</button>
-    </div>
-    <div class="setting-row">
-      <span class="setting-label">종류</span>
-      <button class="setting-btn active" data-op="add" id="op-add">덧셈</button>
-      <button class="setting-btn" data-op="sub" id="op-sub">뺄셈</button>
-      <button class="setting-btn" data-op="both" id="op-both">랜덤</button>
-    </div>
-  </div>
-</div>
-<div id="milestone-overlay">
-  <div class="ms-emoji" id="ms-emoji">🚀</div>
-  <h2 id="ms-title">우주선이 날아올랐어요!</h2>
-  <p id="ms-desc">별 10개를 모았어요!</p>
-  <button id="milestone-continue">계속 하기! 🌟</button>
-</div>
-<div id="rank-overlay">
-  <div id="rank-panel">
-    <h3>🏆 최고 기록</h3>
-    <!-- 위로 보기 버튼 -->
-    <button class="rank-scroll-btn" id="rank-scroll-up-btn">▲ 위로 보기</button>
-    
+<div id="rank-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="rank-title" hidden>
+  <div id="rank-panel" class="dialog-panel">
+    <h3 id="rank-title">최고 기록</h3>
+    <button class="rank-scroll-btn" id="rank-scroll-up-btn" hidden>▲ 위로 보기</button>
     <div class="rank-list-wrapper">
-      <ul class="rank-list" id="rank-list"><li style="color:rgba(255,255,255,0.4);padding:20px">불러오는 중...</li></ul>
+      <ul class="rank-list" id="rank-list"><li class="rank-empty">불러오는 중...</li></ul>
     </div>
-    
-    <!-- 아래로 보기 버튼 -->
-    <button class="rank-scroll-btn" id="rank-scroll-down-btn">▼ 아래로 보기 (기록 더 보기)</button>
-    
+    <button class="rank-scroll-btn" id="rank-scroll-down-btn" hidden>▼ 아래로 보기</button>
     <div class="rank-btns">
-      <button class="rank-btn-action" id="rank-save-btn">💾 내 기록 저장</button>
-      <button class="rank-btn-action" id="rank-back-btn" style="background:rgba(255,255,255,0.1)">⬅️ 뒤로가기</button>
+      <button id="rank-save-btn" class="panel-action">내 기록 저장</button>
+      <button id="rank-back-btn" data-initial-focus data-dismiss>돌아가기</button>
     </div>
-    <div id="rank-status"></div>
+    <div id="rank-status" role="status"></div>
   </div>
 </div>
-<div id="save-overlay">
-  <form id="save-panel">
-    <h3>🌟 기록 저장</h3>
-    <p>현재 점수: <strong id="save-score-display" style="color:#ffd700;font-size:1.3em"></strong></p>
-    <input id="player-name-input" type="text" maxlength="10" placeholder="이름을 입력해요" aria-label="이름" autocomplete="off">
+<div id="save-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="save-title" hidden>
+  <form id="save-panel" class="dialog-panel">
+    <h3 id="save-title">기록 저장</h3>
+    <p>모은 별 <strong id="save-score-display"></strong></p>
+    <input id="player-name-input" type="text" maxlength="10" placeholder="이름을 입력해요" aria-label="이름" autocomplete="off" data-initial-focus>
     <div id="save-status" role="status"></div>
     <div class="save-btns">
-      <button id="save-confirm-btn" type="submit">✨ 저장!</button>
-      <button id="save-cancel-btn" type="button">취소</button>
+      <button id="save-confirm-btn" class="panel-action" type="submit">저장하기</button>
+      <button id="save-cancel-btn" type="button" data-dismiss>취소</button>
     </div>
   </form>
 </div>
-<div id="ending-overlay">
-  <div class="end-emoji">🏅</div>
-  <h1>🌟 우주 영웅 탄생! 🌟</h1>
-  <p id="ending-desc">별 270개를 모두 되찾았어요!<br>당신은 진정한 우주 영웅이 되었습니다!<br><br>✨ 하지만 우주의 황금시대를 위해<br>별은 아무리 많아도 부족해요.<br>계속 별을 모아 우주를 더욱 빛내줘요! 💫</p>
-  <button id="ending-continue">⭐ 계속 별 모으기!</button>
-</div>
-<!-- 앱 정보 모달 -->
-<div id="app-info-overlay" style="display:none;position:fixed;inset:0;z-index:110;align-items:center;justify-content:center;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);">
-  <div style="background:linear-gradient(145deg,#1a0a3e,#0a1a3e);border:2px solid rgba(255,215,0,0.4);border-radius:28px;padding:24px;max-width:90vw;max-height:80vh;overflow:auto;color:#fff;text-align:center;box-shadow:0 0 60px rgba(255,215,0,0.2);">
-    <h3 style="color:#ffd700;">앱 정보</h3>
-    <p style="margin:8px 0;line-height:1.7;">어두워진 우주를 위해 별을 모은다는 주제로, 사랑하는 아들이 즐겁게 수학을 접하고 연습할 수 있도록 고안한 게임입니다. 취지에 맞게 즐겁게 이용해 주시면 정말 감사하겠습니다.</p>
-    <button id="app-info-close" style="margin-top:12px;background:rgba(255,255,255,0.1);border:2px solid rgba(255,255,255,0.3);border-radius:20px;padding:8px 16px;color:#fff;cursor:pointer;">닫기</button>
+<div id="ending-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ending-title" hidden>
+  <div id="ending-panel" class="dialog-panel celebration-panel">
+    <div class="celebration-icon ending-emblem" aria-hidden="true">✦</div>
+    <h2 id="ending-title">우주 영웅 탄생!</h2>
+    <p>별 270개를 모두 되찾았어요!<br>당신은 진정한 우주 영웅이 되었습니다!<br><br>✨ 하지만 우주의 황금시대를 위해<br>별은 아무리 많아도 부족해요.<br>계속 별을 모아 우주를 더욱 빛내줘요! 💫</p>
+    <button id="ending-continue" class="panel-action" data-initial-focus>계속 별 모으기</button>
   </div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.3/p5.min.js" crossorigin="anonymous"></script>
+<div id="app-info-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="app-info-title" hidden>
+  <div class="dialog-panel">
+    <h3 id="app-info-title">앱 정보</h3>
+    <p>어두워진 우주를 위해 별을 모은다는 주제로, 사랑하는 아들이 즐겁게 수학을 접하고 연습할 수 있도록 고안한 게임입니다. 취지에 맞게 즐겁게 이용해 주시면 정말 감사하겠습니다.</p>
+    <button id="app-info-close" class="panel-action" data-initial-focus data-dismiss>닫기</button>
+  </div>
+</div>
+<div id="pwa-guide-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pwa-guide-title" hidden>
+  <div class="dialog-panel">
+    <h3 id="pwa-guide-title">홈 화면에 바로가기 추가</h3>
+    <p id="pwa-guide-text"></p>
+    <div id="pwa-browser-actions" hidden>
+      <button id="open-chrome-btn">크롬으로 열기</button>
+      <button id="open-samsung-btn">삼성인터넷</button>
+    </div>
+    <button id="pwa-guide-close-btn" class="panel-action" data-initial-focus data-dismiss>확인</button>
+  </div>
+</div>
+<script src="game-art.js"></script>
+
 <script>
 // ── GLOBAL STATE ──
 let orbs=[], blackHole=null, particles=[];
@@ -355,6 +158,44 @@ let playDiff=1, playOp='add';
 let audioCtx=null;
 const PENTA=[523.25,587.33,659.25,783.99,880.00,1046.50,1174.66,1318.51];
 const introScreen=document.getElementById('intro-screen');
+const gameUI=document.getElementById('game-ui');
+const overlays=['milestone','ending','rank','save','app-info','pwa-guide'].map(name=>document.getElementById(name+'-overlay'));
+let activeOverlay=null, overlayReturnFocus=null;
+
+function setOverlay(id,open){
+  const overlay=document.getElementById(id);
+  if(overlay.hidden===!open) return;
+  if(open&&!activeOverlay) overlayReturnFocus=document.activeElement;
+  overlay.hidden=!open;
+  const previous=activeOverlay;
+  activeOverlay=overlays.filter(item=>!item.hidden).pop()||null;
+  introScreen.inert=gamePhase!=='menu'||!!activeOverlay;
+  gameUI.inert=!!activeOverlay;
+  for(const item of overlays) item.inert=!!activeOverlay&&item!==activeOverlay;
+  if(activeOverlay&&activeOverlay!==previous){
+    activeOverlay.querySelector('[data-initial-focus]')?.focus({preventScroll:true});
+  }else if(!activeOverlay){
+    overlayReturnFocus?.focus({preventScroll:true});
+    overlayReturnFocus=null;
+  }
+  gameView.syncAnimation();
+}
+
+document.addEventListener('keydown',event=>{
+  if(!activeOverlay) return;
+  if(event.key==='Escape'){
+    activeOverlay.querySelector('[data-dismiss]')?.click();
+    return;
+  }
+  if(event.key!=='Tab') return;
+  const controls=Array.from(activeOverlay.querySelectorAll('button:not(:disabled), input:not(:disabled)'))
+    .filter(control=>control.getClientRects().length);
+  if(!controls.length){event.preventDefault();return;}
+  const edge=event.shiftKey?controls[0]:controls[controls.length-1];
+  if(document.activeElement!==edge&&controls.includes(document.activeElement)) return;
+  event.preventDefault();
+  (event.shiftKey?controls[controls.length-1]:controls[0]).focus();
+});
 
 function isGameActive(){
   return gamePhase==='playing'||gamePhase==='transition';
@@ -438,20 +279,17 @@ function generateQuestion() {
 }
 
 function updateScoreDisplay(){
-  let extra='';
-  if(currentMode==='rank'){
-    if(score<=50) extra=' (덧셈)';
-    else extra=' (랜덤)';
-  } else {
-    const ops={add:'덧셈',sub:'뺄셈',both:'랜덤'};
-    extra=` (${ops[playOp]||''} Lv${playDiff})`;
-  }
-  document.getElementById('score-display').textContent=`⭐ ${score}${extra}`;
+  const ops={add:'덧셈',sub:'뺄셈',both:'랜덤'};
+  const detail=currentMode==='rank'?(score<=50?'덧셈':'랜덤'):`${ops[playOp]} Lv${playDiff}`;
+  document.getElementById('score-value').textContent=score;
+  document.getElementById('score-detail').textContent=detail;
+  document.getElementById('score-display').setAttribute('aria-label',`모은 별 ${score}개, ${detail}`);
 }
 function updateLivesDisplay(){
-  if(currentMode==='rank'){
-    document.getElementById('lives-display').textContent='❤️'.repeat(lives)+'💔'.repeat(4-lives);
-  }
+  const display=document.getElementById('lives-display');
+  display.setAttribute('aria-label',`남은 기회 ${lives}번`);
+  display.innerHTML='<span class="life-heart" aria-hidden="true">♥</span>'.repeat(lives)
+    +'<span class="life-heart spent" aria-hidden="true">♡</span>'.repeat(4-lives);
 }
 
 // ── AUDIO ──
@@ -646,141 +484,163 @@ const MILESTONES=[
 
 function showMilestone(m) {
   if(m.at===270){
-    document.getElementById('ending-overlay').style.display='flex';
+    setOverlay('ending-overlay',true);
     return;
   }
-  const ov=document.getElementById('milestone-overlay');
-  document.getElementById('ms-emoji').textContent=m.emoji;
+  const icon=document.getElementById('ms-emoji');
+  const isRocket=m.emoji==='🚀';
+  icon.classList.toggle('rocket-emblem',isRocket);
+  icon.textContent=isRocket?'':m.emoji;
   document.getElementById('ms-title').textContent=m.title;
   document.getElementById('ms-desc').textContent=m.desc;
-  ov.style.display='flex';
+  setOverlay('milestone-overlay',true);
   vibrate([100,50,100,50,300]);
 }
 
-// ── ORB CLASS ──
+
+// ── GAME OBJECTS ──
 const ORB_RADIUS=34;
+const PARTICLE_LIMIT=48;
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+
 class Orb {
   constructor(n,isAnswer){
     this.n=n;
-    this.vx=(Math.random()-0.5)*1.3; this.vy=(Math.random()-0.5)*1.3;
-    this.r=ORB_RADIUS; this.isAnswer=isAnswer;
-    this.color=[[255,100,200],[100,220,255],[255,200,80],[120,255,160],[200,130,255],[255,160,100]][n%6];
-    this.glowPhase=Math.random()*Math.PI*2;
-    this.scale=1; this.targetScale=1;
-    this.isDragged=false; this.wobble=Math.random()*Math.PI*2;
-    this.wobbleSpeed=0.02+Math.random()*0.01;
-    this.bouncing=false; this.bounceVx=0; this.bounceVy=0; this.bounceT=0;
+    this.isAnswer=isAnswer;
+    this.r=ORB_RADIUS;
+    this.vx=(Math.random()-.5)*1.3;
+    this.vy=(Math.random()-.5)*1.3;
+    this.scale=1;
+    this.wobble=Math.random()*spaceArt.TAU;
+    this.wobbleSpeed=.02+Math.random()*.01;
+    this.bounceTime=0;
   }
-  update(W,{minY,maxY}){
-    if(this.isDragged) return;
-    if(this.bouncing){
-      this.x+=this.bounceVx; this.y+=this.bounceVy;
-      this.bounceVx*=0.9; this.bounceVy*=0.9; this.bounceT++;
-      if(this.bounceT>60) this.bouncing=false;
-    } else {
-      this.x+=this.vx; this.y+=this.vy;
+
+  update(dt,width,{minY,maxY}){
+    const isDragged=dragging?.orb===this;
+    const targetScale=isDragged?1.16:(this.bounceTime>43?1.18:1);
+    this.scale+=(targetScale-this.scale)*(1-Math.pow(.82,dt));
+    if(isDragged) return;
+    const bouncing=this.bounceTime>0;
+    const vx=bouncing?'bounceVx':'vx';
+    const vy=bouncing?'bounceVy':'vy';
+    this.x+=this[vx]*dt;
+    this.y+=this[vy]*dt;
+    if(this.x<this.r){this.x=this.r;this[vx]=Math.abs(this[vx]);}
+    if(this.x>width-this.r){this.x=width-this.r;this[vx]=-Math.abs(this[vx]);}
+    if(this.y<minY){this.y=minY;this[vy]=Math.abs(this[vy]);}
+    if(this.y>maxY){this.y=maxY;this[vy]=-Math.abs(this[vy]);}
+    if(bouncing){
+      this.bounceTime-=dt;
+      const friction=Math.pow(.9,dt);
+      this.bounceVx*=friction;
+      this.bounceVy*=friction;
     }
-    if(this.x-this.r<0){this.x=this.r;this.vx=Math.abs(this.vx);this.bounceVx=Math.abs(this.bounceVx);}
-    if(this.x+this.r>W){this.x=W-this.r;this.vx=-Math.abs(this.vx);this.bounceVx=-Math.abs(this.bounceVx);}
-    if(this.y<minY){this.y=minY;this.vy=Math.abs(this.vy);this.bounceVy=Math.abs(this.bounceVy);}
-    if(this.y>maxY){this.y=maxY;this.vy=-Math.abs(this.vy);this.bounceVy=-Math.abs(this.bounceVy);}
-    this.wobble+=this.wobbleSpeed; this.glowPhase+=0.03;
-    this.scale+=(this.targetScale-this.scale)*0.12;
+    this.wobble+=this.wobbleSpeed*dt;
   }
-  draw(p){
-    const s=this.scale, glow=0.55+0.45*Math.sin(this.glowPhase);
-    const [r,g,b]=this.color;
-    const wobX=Math.sin(this.wobble)*2, wobY=Math.cos(this.wobble*0.7)*2;
-    p.push(); p.translate(this.x+wobX,this.y+wobY); p.scale(s);
-    for(let i=4;i>=1;i--){p.noStroke();p.fill(r,g,b,18*i*glow);p.circle(0,0,(this.r+i*12)*2);}
-    p.noStroke(); p.fill(r*0.4,g*0.4,b*0.4,220); p.circle(0,0,this.r*2);
-    p.fill(r,g,b,210); p.circle(0,0,this.r*1.7);
-    p.fill(Math.min(r+80,255),Math.min(g+80,255),Math.min(b+80,255),160); p.circle(-this.r*0.22,-this.r*0.22,this.r*0.85);
-    p.fill(255,255,255,90); p.ellipse(-this.r*0.2,-this.r*0.28,this.r*0.48,this.r*0.26);
-    p.fill(255); p.noStroke(); p.textAlign(p.CENTER,p.CENTER);
-    p.textSize(this.r*0.88); p.textStyle(p.BOLD); p.text(this.n,0,2);
-    p.pop();
+
+  draw(ctx,sprites){
+    const y=this.y+(reduceMotion.matches||dragging?.orb===this?0:Math.sin(this.wobble)*1.5);
+    spaceArt.drawSprite(ctx,sprites.orbs[this.n%sprites.orbs.length],this.x,y,this.scale);
+    const text=String(this.n);
+    ctx.font=`800 ${Math.round((text.length>2?25:30)*this.scale)}px system-ui, sans-serif`;
+    ctx.strokeText(text,this.x,y+1);
+    ctx.fillText(text,this.x,y+1);
   }
+
   startBounce(cx,cy){
-    const ang=Math.atan2(this.y-cy,this.x-cx), spd=9+Math.random()*4;
-    this.bounceVx=Math.cos(ang)*spd; this.bounceVy=Math.sin(ang)*spd;
-    this.bouncing=true; this.bounceT=0;
-    this.targetScale=1.3; setTimeout(()=>{this.targetScale=1;},300);
+    const angle=Math.atan2(this.y-cy,this.x-cx);
+    const speed=9+Math.random()*4;
+    this.bounceVx=Math.cos(angle)*speed;
+    this.bounceVy=Math.sin(angle)*speed;
+    this.bounceTime=60;
   }
 }
 
-// ── BLACK HOLE CLASS ──
 class BlackHole {
-  constructor(x,y){this.x=x;this.y=y;this.r=58;this.phase=0;this.pulseScale=1;this.accepting=false;this.acceptT=0;}
-  update(){
-    this.phase+=0.04;
-    if(this.accepting){this.pulseScale=1+0.3*Math.sin(this.acceptT*0.3);this.acceptT++;if(this.acceptT>30){this.accepting=false;this.acceptT=0;}}
-    else{this.pulseScale+=(1-this.pulseScale)*0.1;}
+  constructor(x,y){
+    this.x=x;
+    this.y=y;
+    this.r=58;
+    this.phase=0;
+    this.charge=0;
+    this.acceptTime=0;
   }
-  draw(p){
-    p.push(); p.translate(this.x,this.y); p.scale(this.pulseScale);
-    for(let i=5;i>=1;i--){p.noFill();p.stroke(180,100,255,30+i*20);p.strokeWeight(2);p.circle(0,0,(this.r+i*18)*2);}
-    p.push(); p.rotate(this.phase); p.stroke(220,160,255,160); p.strokeWeight(3);
-    for(let i=0;i<8;i++){const ang=(Math.PI*2/8)*i,r1=this.r+12,r2=this.r+26;p.line(Math.cos(ang)*r1,Math.sin(ang)*r1,Math.cos(ang)*r2,Math.sin(ang)*r2);}
-    p.pop();
-    p.noStroke(); p.fill(10,0,30,240); p.circle(0,0,this.r*2);
-    p.fill(100,50,200,80); p.circle(0,0,this.r*1.2);
-    p.fill(200,150,255,200); p.circle(0,0,18); p.fill(255); p.circle(0,0,8);
-    p.fill(255,255,255,180); p.noStroke(); p.textAlign(p.CENTER,p.CENTER); p.textSize(13); p.text('여기에!',0,this.r+22);
-    p.pop();
+
+  update(dt){
+    this.phase+=.009*dt;
+    const target=dragging&&this.contains(dragging.orb.x,dragging.orb.y)?1:0;
+    this.charge+=(target-this.charge)*(1-Math.pow(.76,dt));
+    this.acceptTime=Math.max(0,this.acceptTime-dt);
   }
+
+  draw(ctx){
+    const pulse=this.acceptTime&&!reduceMotion.matches?Math.sin((1-this.acceptTime/36)*Math.PI)*.2:0;
+    const rotation=reduceMotion.matches?0:Math.sin(this.phase)*.16;
+    spaceArt.drawPortal(ctx,this.x,this.y,rotation,pulse,this.charge);
+    if(dragging||this.acceptTime>0){
+      ctx.globalAlpha=this.acceptTime>0?.85:.24+.68*this.charge;
+      ctx.strokeStyle=this.acceptTime>0?'#ffdb98':'#a4efe8';
+      ctx.lineWidth=this.charge>.5?2:1.25;
+      ctx.beginPath();
+      ctx.arc(this.x,this.y,this.r*1.3,0,spaceArt.TAU);
+      ctx.stroke();
+      ctx.globalAlpha=1;
+    }
+  }
+
   contains(x,y){return Math.hypot(x-this.x,y-this.y)<this.r*1.3;}
 }
 
-// ── PARTICLE CLASS ──
 class Particle {
-  constructor(x,y,success){
-    this.x=x;this.y=y;
-    const ang=Math.random()*Math.PI*2, spd=success?(4+Math.random()*10):(1+Math.random()*3);
-    this.vx=Math.cos(ang)*spd; this.vy=Math.sin(ang)*spd;
-    this.life=1; this.decay=success?(0.025+Math.random()*0.02):(0.035+Math.random()*0.02);
-    this.r=success?(6+Math.random()*12):(3+Math.random()*5);
-    const h=Math.random()*360;
-    this.color=[Math.round(127+127*Math.sin(h*Math.PI/180)),Math.round(127+127*Math.sin((h+120)*Math.PI/180)),Math.round(127+127*Math.sin((h+240)*Math.PI/180))];
-    this.success=success;
-    this.rot=Math.random()*Math.PI*2;
-    this.rotSpeed=(Math.random()-0.5)*0.3;
+  constructor(x,y,kind){
+    this.x=x;
+    this.y=y;
+    this.spark=kind==='spark';
+    const angle=Math.random()*spaceArt.TAU;
+    const speed=kind==='trail'?Math.random()*.8:(this.spark?3+Math.random()*9:1+Math.random()*4);
+    this.vx=Math.cos(angle)*speed;
+    this.vy=Math.sin(angle)*speed;
+    this.life=1;
+    this.decay=this.spark?.023+Math.random()*.021:.06+Math.random()*.025;
+    this.scale=this.spark?.44+Math.random()*.62:.45+Math.random()*.38;
+    this.spriteIndex=Math.floor(Math.random()*4);
+    this.spin=(Math.random()-.5)*.12;
+    this.rotation=angle;
   }
-  update(){this.x+=this.vx;this.y+=this.vy;this.vx*=0.95;this.vy*=0.95;this.life-=this.decay;this.rot+=this.rotSpeed;}
-  drawStar(p,x,y,r1,r2,n){
-    let a=p.TWO_PI/n, ha=a/2.0;
-    p.beginShape();
-    for(let i=-p.PI/2;i<p.TWO_PI-p.PI/2;i+=a){
-      p.vertex(x+p.cos(i)*r2,y+p.sin(i)*r2);
-      p.vertex(x+p.cos(i+ha)*r1,y+p.sin(i+ha)*r1);
-    }
-    p.endShape(p.CLOSE);
+
+  update(dt,friction){
+    this.x+=this.vx*dt;
+    this.y+=this.vy*dt;
+    this.vx*=friction;
+    this.vy*=friction;
+    this.life-=this.decay*dt;
+    this.rotation+=this.spin*dt;
   }
-  draw(p){
-    if(this.life<=0) return;
-    const [r,g,b]=this.color;
-    p.push(); p.translate(this.x,this.y); p.rotate(this.rot);
-    if(this.success){
-      p.noStroke(); p.fill(r,g,b,this.life*200);
-      this.drawStar(p,0,0,this.r*0.4,this.r,5);
-      p.fill(255,255,255,this.life*255);
-      this.drawStar(p,0,0,this.r*0.2,this.r*0.5,5);
+
+  draw(ctx,sprites){
+    ctx.globalAlpha=this.life;
+    if(this.spark){
+      ctx.save();
+      ctx.translate(this.x,this.y);
+      ctx.rotate(this.rotation);
+      spaceArt.drawSprite(ctx,sprites.sparks[this.spriteIndex],0,0,this.scale);
+      ctx.restore();
     }else{
-      p.noStroke();p.fill(r,g,b,this.life*255);p.circle(0,0,this.r*2);
+      spaceArt.drawSprite(ctx,sprites.mote,this.x,this.y,this.scale);
     }
-    p.pop();
   }
 }
 
-// ── SETUP LEVEL ──
+// ── LEVEL LAYOUT ──
 let orbBounds;
 
-function updateOrbBounds(p){
-  const banner=document.getElementById('question-banner');
-  const maxY=Math.max(ORB_RADIUS,p.height*0.85-ORB_RADIUS);
-  const minY=Math.min(maxY,banner.getBoundingClientRect().bottom+ORB_RADIUS+4);
-  const minX=Math.min(p.width/2,Math.max(ORB_RADIUS,p.width*0.08));
-  orbBounds={minX,maxX:p.width-minX,minY,maxY};
+function updateOrbBounds(){
+  const {width,height}=gameView;
+  const maxY=Math.max(ORB_RADIUS,height*.85-ORB_RADIUS);
+  const minY=Math.min(maxY,document.getElementById('question-banner').getBoundingClientRect().bottom+ORB_RADIUS+6);
+  const minX=Math.min(width/2,Math.max(ORB_RADIUS,width*.065));
+  orbBounds={minX,maxX:width-minX,minY,maxY};
 }
 
 function findOrbPosition(index){
@@ -812,8 +672,6 @@ function endDrag(restorePosition=false){
   if(!dragging) return null;
   const {orb,startX,startY}=dragging;
   dragging=null;
-  orb.isDragged=false;
-  orb.targetScale=1;
   if(restorePosition){
     orb.x=startX;
     orb.y=startY;
@@ -821,14 +679,13 @@ function endDrag(restorePosition=false){
   return orb;
 }
 
-function setupLevel(p){
+function setupLevel(){
   endDrag();
   gamePhase='playing';
   const question=generateQuestion();
-  const qb=document.getElementById('question-banner');
-  qb.style.display='block'; qb.textContent=question.text;
-  updateOrbBounds(p);
-  blackHole=new BlackHole(p.width/2,p.height/2);
+  document.getElementById('question-banner').textContent=question.text;
+  updateOrbBounds();
+  blackHole=new BlackHole(gameView.width/2,gameView.height/2);
   const used=new Set([question.ans]);
   const decoys=[], range=Math.max(question.ans+5,12);
   while(decoys.length<4){let d=Math.max(0,Math.floor(Math.random()*range));if(!used.has(d)){decoys.push(d);used.add(d);}}
@@ -836,170 +693,249 @@ function setupLevel(p){
   for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]];}
   orbs=all.map(n=>new Orb(n,n===question.ans));
   layoutOrbs();
-  particles=[];
+  particles.length=0;
 }
 
-// ── MESSAGE HELPER ──
+// ── MESSAGE AND EFFECTS ──
 let msgTimer=null;
+const messageBox=document.getElementById('message-box');
 function showMessage(text,type='info'){
-  const el=document.getElementById('message-box');
-  el.classList.remove('message-correct','message-wrong');
-  void el.offsetWidth;
-  if(type==='correct') el.classList.add('message-correct');
-  if(type==='wrong') el.classList.add('message-wrong');
-  el.textContent=text; el.style.opacity='1';
+  messageBox.className='message-'+type;
+  messageBox.textContent=text;
+  messageBox.style.opacity='1';
   const duration=type==='correct'?8500:(type==='wrong'?4500:3000);
-  if(msgTimer) clearTimeout(msgTimer);
-  msgTimer=setTimeout(()=>{el.style.opacity='0';},duration);
+  clearTimeout(msgTimer);
+  msgTimer=setTimeout(()=>{messageBox.style.opacity='0';},duration);
 }
 function clearMessage(){
   clearTimeout(msgTimer);
-  document.getElementById('message-box').style.opacity='0';
+  messageBox.textContent='';
+  messageBox.style.opacity='0';
 }
-function burst(x,y,count,success){for(let i=0;i<count;i++) particles.push(new Particle(x,y,success));}
+function burst(x,y,count,kind){
+  if(reduceMotion.matches) return;
+  const capacity=Math.min(count,PARTICLE_LIMIT-particles.length);
+  for(let i=0;i<capacity;i++) particles.push(new Particle(x,y,kind));
+}
 
-// ── P5 SKETCH ──
-const gameSketch=typeof p5==='function' ? new p5(function(p){
-  let bgStars=[], slowMoFactor=1, slowMoTimer=0;
+// ── CANVAS AND POINTER INPUT ──
+const gameView=(()=>{
+  const canvas=document.getElementById('playfield');
+  const backdrop=document.getElementById('space-backdrop');
+  const ctx=canvas.getContext('2d');
+  const view={width:0,height:0,available:!!ctx,syncAnimation};
+  let sprites;
+  let resizeRequest=0, frameId=0;
+  let lastFrame;
+  let running=false;
+  let trailTime=0, trailX=0, trailY=0;
 
-  p.setup=function(){
-    p.pixelDensity(Math.min(window.devicePixelRatio||1,2));
-    const cnv=p.createCanvas(window.innerWidth,window.innerHeight);
-    cnv.parent(document.body);
-    p.textFont('Arial'); p.frameRate(60);
-    p.noLoop();
-    for(let i=0;i<120;i++) bgStars.push({x:Math.random()*p.width,y:Math.random()*p.height,r:Math.random()*2.5+0.5,phase:Math.random()*Math.PI*2,spd:0.02+Math.random()*0.03});
-    const el=cnv.elt;
-    el.style.touchAction='none';
-    el.style.userSelect='none';
-    el.style.webkitUserSelect='none';
-    // Pointer Events 우선, 구형 모바일 브라우저는 touch/mouse 이벤트로 보완
-    if(window.PointerEvent){
-      el.addEventListener('pointerdown',e=>{
-        if(!e.isPrimary||e.button!==0) return;
-        e.preventDefault();
-        onPress(e.clientX,e.clientY,e.pointerId);
-        if(dragging?.pointerId===e.pointerId) el.setPointerCapture(e.pointerId);
-      },{passive:false});
-      el.addEventListener('pointermove',e=>onMove(e.clientX,e.clientY,e.pointerId));
-      el.addEventListener('pointerup',e=>onRelease(e.clientX,e.clientY,e.pointerId));
-      el.addEventListener('pointercancel',e=>cancelDrag(e.pointerId));
-      el.addEventListener('lostpointercapture',e=>cancelDrag(e.pointerId));
-    }else{
-      el.addEventListener('touchstart',e=>{
-        e.preventDefault();
-        const t=e.changedTouches[0];
-        if(t) onPress(t.clientX,t.clientY,t.identifier);
-      },{passive:false});
-      for(const [type,handler] of [['touchmove',onMove],['touchend',onRelease]]){
-        el.addEventListener(type,e=>{
-          const t=Array.from(e.changedTouches).find(t=>t.identifier===dragging?.pointerId);
-          if(t) handler(t.clientX,t.clientY,t.identifier);
-        });
-      }
-      el.addEventListener('touchcancel',e=>{
-        for(const t of e.changedTouches) cancelDrag(t.identifier);
-      });
-      el.addEventListener('mousedown',e=>{
-        if(e.button!==0) return;
-        e.preventDefault();
-        onPress(e.clientX,e.clientY,-1);
-      });
-      window.addEventListener('mousemove',e=>{if(e.buttons&1) onMove(e.clientX,e.clientY,-1);});
-      window.addEventListener('mouseup',e=>{if(e.button===0) onRelease(e.clientX,e.clientY,-1);});
-    }
-    window.addEventListener('blur',()=>endDrag(true));
-  };
-
-  p.windowResized=function(){
-    endDrag(true);
-    const widthChanged=p.width!==window.innerWidth;
-    p.resizeCanvas(window.innerWidth,window.innerHeight,true);
+  function resize(){
+    resizeRequest=0;
+    const width=window.innerWidth, height=window.innerHeight;
+    if(!width||!height||(width===view.width&&height===view.height)) return;
+    const widthChanged=width!==view.width;
+    view.width=width;
+    view.height=height;
+    spaceArt.paintBackdrop(backdrop,width,height);
+    if(!ctx||!sprites) return;
+    resizePlayfield();
     if(blackHole){
-      blackHole.x=p.width/2; blackHole.y=p.height/2;
-      updateOrbBounds(p);
+      endDrag(true);
+      blackHole.x=width/2;
+      blackHole.y=height/2;
+      updateOrbBounds();
       if(widthChanged) layoutOrbs();
+      if(!running) paint(0);
     }
-    bgStars.forEach(s=>{s.x=Math.random()*p.width;s.y=Math.random()*p.height;});
-  };
+  }
 
-  p.draw=function(){
-    if(gamePhase==='menu') return;
-    const dt=slowMoFactor;
-    // 약간 더 밝은 우주 배경 (별빛이 보이도록)
-    p.background(8,2,28);
-    p.noStroke();
-    p.fill(25,12,55,50); p.ellipse(p.width*0.3,p.height*0.35,p.width*0.9,p.height*0.7);
-    p.fill(12,25,55,35); p.ellipse(p.width*0.7,p.height*0.6,p.width*0.7,p.height*0.5);
-    p.fill(20,8,50,25); p.ellipse(p.width*0.5,p.height*0.2,p.width*0.5,p.height*0.3);
-    // 반짝이는 별빛 배경
-    bgStars.forEach(s=>{
-      s.phase+=s.spd*dt;
-      const a=120+135*Math.sin(s.phase);
-      p.noStroke();
-      // 밝은 별은 은은한 빛줄기 효과
-      if(s.r>1.8){
-        p.fill(200,200,255,a*0.15);
-        p.circle(s.x,s.y,s.r*8);
+  function resizePlayfield(){
+    spaceArt.sizeCanvas(canvas,ctx,view.width,view.height,Math.min(1.5,window.devicePixelRatio||1),2_000_000);
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.lineJoin='round';
+  }
+
+  function paint(dt){
+    ctx.clearRect(0,0,view.width,view.height);
+    blackHole.update(dt);
+    blackHole.draw(ctx);
+
+    ctx.fillStyle='#fff9f6';
+    ctx.strokeStyle='#141a36';
+    ctx.lineWidth=2.75;
+    const held=dragging?.orb;
+    for(const orb of orbs) orb.update(dt,view.width,orbBounds);
+    separateOrbs(held);
+    for(const orb of orbs){
+      if(orb!==held) orb.draw(ctx,sprites);
+    }
+
+    if(held){
+      trailTime+=dt;
+      if(trailTime>=3 && Math.hypot(held.x-trailX,held.y-trailY)>8){
+        burst(trailX,trailY,1,'trail');
+        trailTime=0;
+        trailX=held.x;
+        trailY=held.y;
       }
-      p.fill(255,255,255,a);
-      p.circle(s.x,s.y,s.r*2);
-    });
-    if(slowMoTimer>0){slowMoFactor=0.25;slowMoTimer--;}else{slowMoFactor+=(1-slowMoFactor)*0.08;}
-    if(blackHole){blackHole.update();blackHole.draw(p);}
-    orbs.forEach(o=>{o.update(p.width,orbBounds);o.draw(p);});
-    if(particles.length){
-      particles.forEach(pt=>{pt.update();pt.draw(p);});
-      particles=particles.filter(pt=>pt.life>0);
     }
-  };
+    const friction=Math.pow(.95,dt);
+    let visible=0;
+    for(const particle of particles){
+      particle.update(dt,friction);
+      if(particle.life<=0) continue;
+      particle.draw(ctx,sprites);
+      particles[visible++]=particle;
+    }
+    particles.length=visible;
+    ctx.globalAlpha=1;
+    if(held) held.draw(ctx,sprites);
+  }
 
-  function onPress(mx,my,pointerId){
-    if(gamePhase!=='playing'||dragging) return;
-    unlockAudio();
-    for(let i=orbs.length-1;i>=0;i--){
-      const o=orbs[i];
-      if(Math.hypot(mx-o.x,my-o.y)<o.r*1.4){
-        dragging={orb:o,pointerId,startX:o.x,startY:o.y};
-        o.isDragged=true; o.targetScale=1.2;
-        playPentatonicRise(o.n); vibrate(30); break;
+  function separateOrbs(held){
+    const spacing=ORB_RADIUS*2;
+    const {minY,maxY}=orbBounds;
+    for(let i=0;i<orbs.length;i++){
+      const a=orbs[i];
+      if(a===held) continue;
+      for(let j=i+1;j<orbs.length;j++){
+        const b=orbs[j];
+        if(b===held) continue;
+        const dx=b.x-a.x, dy=b.y-a.y;
+        const distanceSquared=dx*dx+dy*dy;
+        if(distanceSquared>=spacing*spacing) continue;
+        const distance=Math.sqrt(distanceSquared);
+        const shift=(spacing-distance)/2;
+        const x=distance?dx/distance*shift:shift;
+        const y=distance?dy/distance*shift:0;
+        a.x=Math.min(view.width-ORB_RADIUS,Math.max(ORB_RADIUS,a.x-x));
+        b.x=Math.min(view.width-ORB_RADIUS,Math.max(ORB_RADIUS,b.x+x));
+        a.y=Math.min(maxY,Math.max(minY,a.y-y));
+        b.y=Math.min(maxY,Math.max(minY,b.y+y));
       }
     }
   }
-  function onMove(mx,my,pointerId){
+
+  function frame(now){
+    frameId=0;
+    const interval=1000/60;
+    const elapsed=lastFrame===undefined?interval:now-lastFrame;
+    if(elapsed>=interval-1){
+      paint(Math.min(3,elapsed/interval));
+      lastFrame=now;
+    }
+    if(running) frameId=requestAnimationFrame(frame);
+  }
+
+  function syncAnimation(){
+    if(!ctx) return;
+    running=gamePhase!=='menu'&&!document.hidden&&!activeOverlay;
+    if(running){
+      if(!sprites){
+        resizePlayfield();
+        sprites=spaceArt.getSprites();
+      }
+      if(!frameId) frameId=requestAnimationFrame(frame);
+    }else{
+      cancelAnimationFrame(frameId);
+      frameId=0;
+      lastFrame=undefined;
+      if(document.hidden) endDrag(true);
+    }
+  }
+
+  function onPress(x,y,pointerId){
+    if(gamePhase!=='playing'||dragging||activeOverlay) return;
+    unlockAudio();
+    let selected, nearest=ORB_RADIUS*1.4;
+    for(let i=orbs.length-1;i>=0;i--){
+      const orb=orbs[i];
+      const distance=Math.hypot(x-orb.x,y-orb.y);
+      if(distance<nearest){selected=orb;nearest=distance;}
+    }
+    if(!selected) return;
+    dragging={orb:selected,pointerId,startX:selected.x,startY:selected.y};
+    trailX=selected.x;
+    trailY=selected.y;
+    trailTime=0;
+    playPentatonicRise(selected.n);
+    vibrate(30);
+  }
+  function onMove(x,y,pointerId){
     if(pointerId!==dragging?.pointerId) return;
-    dragging.orb.x=mx; dragging.orb.y=my;
-    if(particles.length<120) burst(mx,my,1,false);
+    dragging.orb.x=x;
+    dragging.orb.y=y;
   }
   function cancelDrag(pointerId){
     if(pointerId===dragging?.pointerId) endDrag(true);
   }
-  function onRelease(mx,my,pointerId){
+  function onRelease(x,y,pointerId){
     if(pointerId!==dragging?.pointerId) return;
-    const o=endDrag();
+    const orb=endDrag();
     if(gamePhase!=='playing') return;
-    if(blackHole.contains(mx,my)){
-      o.x=mx; o.y=my;
-      if(o.isAnswer) handleCorrect(o,p,()=>{slowMoFactor=0.15;slowMoTimer=70;});
-      else handleWrong(o);
-    } else {
-      o.vx=(Math.random()-0.5)*1.5; o.vy=(Math.random()-0.5)*1.5;
+    if(blackHole.contains(x,y)){
+      orb.x=x;
+      orb.y=y;
+      if(orb.isAnswer) handleCorrect(orb);
+      else handleWrong(orb);
+    }else{
+      orb.vx=(Math.random()-.5)*1.5;
+      orb.vy=(Math.random()-.5)*1.5;
     }
   }
 
-}) : null;
+  if(window.PointerEvent){
+    canvas.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0) return;
+      e.preventDefault();
+      onPress(e.clientX,e.clientY,e.pointerId);
+      if(dragging?.pointerId===e.pointerId) canvas.setPointerCapture(e.pointerId);
+    },{passive:false});
+    canvas.addEventListener('pointermove',e=>onMove(e.clientX,e.clientY,e.pointerId));
+    canvas.addEventListener('pointerup',e=>onRelease(e.clientX,e.clientY,e.pointerId));
+    canvas.addEventListener('pointercancel',e=>cancelDrag(e.pointerId));
+    canvas.addEventListener('lostpointercapture',e=>cancelDrag(e.pointerId));
+  }else{
+    canvas.addEventListener('touchstart',e=>{
+      e.preventDefault();
+      const touch=e.changedTouches[0];
+      if(touch) onPress(touch.clientX,touch.clientY,touch.identifier);
+    },{passive:false});
+    for(const [type,handler] of [['touchmove',onMove],['touchend',onRelease]]){
+      canvas.addEventListener(type,e=>{
+        const touch=Array.from(e.changedTouches).find(t=>t.identifier===dragging?.pointerId);
+        if(touch) handler(touch.clientX,touch.clientY,touch.identifier);
+      });
+    }
+    canvas.addEventListener('touchcancel',e=>{
+      for(const touch of e.changedTouches) cancelDrag(touch.identifier);
+    });
+    canvas.addEventListener('mousedown',e=>{
+      if(e.button!==0) return;
+      e.preventDefault();
+      onPress(e.clientX,e.clientY,-1);
+    });
+    window.addEventListener('mousemove',e=>{if(e.buttons&1) onMove(e.clientX,e.clientY,-1);});
+    window.addEventListener('mouseup',e=>{if(e.button===0) onRelease(e.clientX,e.clientY,-1);});
+  }
+  window.addEventListener('blur',()=>endDrag(true));
+  window.addEventListener('resize',()=>{if(!resizeRequest) resizeRequest=requestAnimationFrame(resize);});
+  document.addEventListener('visibilitychange',syncAnimation);
+  resize();
+  return view;
+})();
 
 // ── HANDLE CORRECT / WRONG ──
-function handleCorrect(o,p,setSlowMo){
+function handleCorrect(o){
   gamePhase='transition';
   score++;
   updateScoreDisplay();
-  if(blackHole) blackHole.accepting=true;
+  blackHole.acceptTime=36;
   orbs=orbs.filter(x=>x!==o);
-  if(setSlowMo) setSlowMo();
-  const burstCenter=count=>burst(p.width/2,p.height/2,count,true);
-  burstCenter(80);
-  for(let i=0;i<3;i++) scheduleGameEffect(()=>burstCenter(30),i*80);
+  burst(blackHole.x,blackHole.y,34,'spark');
+  scheduleGameEffect(()=>burst(blackHole.x,blackHole.y,12,'spark'),135);
   playSuccessFanfare(); vibrate([80,40,80,40,200]);
   const praise=[
     '끝까지 집중하는 모습 정말 멋져! ✨',
@@ -1027,12 +963,12 @@ function handleCorrect(o,p,setSlowMo){
   if(milestone){
     scheduleGameAction(()=>showMilestone(milestone),1200);
   } else {
-    scheduleGameAction(()=>setupLevel(p),1500);
+    scheduleGameAction(setupLevel,1500);
   }
 }
 function handleWrong(o){
   if(blackHole) o.startBounce(blackHole.x,blackHole.y);
-  burst(o.x,o.y,15,false);
+  burst(o.x,o.y,12,'mote');
   playBounceTone(); vibrate([30,20,30]);
   const cheer=[
     '틀려도 괜찮아! 다시 도전하자! 💪',
@@ -1058,51 +994,45 @@ function handleWrong(o){
 // ── START GAME ──
 function startGame(mode){
   if(gamePhase!=='menu') return;
-  if(!gameSketch?.canvas){
+  if(!gameView.available){
     document.getElementById('last-updated').textContent='게임을 불러오지 못했어요. 잠시 후 다시 눌러주세요.';
     return;
   }
   sessionId++;
   currentMode=mode; score=0;
   updateScoreDisplay();
-  if(mode==='rank'){
-    lives=4; document.getElementById('lives-display').style.display='block'; updateLivesDisplay();
-  } else {
-    document.getElementById('lives-display').style.display='none';
-  }
+  const isRank=mode==='rank';
+  lives=4;
+  if(isRank) updateLivesDisplay();
+  document.getElementById('lives-display').hidden=!isRank;
+  document.getElementById('rank-open-btn').hidden=!isRank;
+  document.getElementById('play-settings').hidden=isRank;
   introScreen.classList.add('leaving');
   introScreen.inert=true;
-  document.getElementById('score-display').style.display='block';
-  document.getElementById('back-btn').style.display='block';
-  document.getElementById('rank-open-btn').style.display= mode==='rank' ? 'block' : 'none';
-  if(mode==='play'){
-    document.getElementById('play-settings').style.display='flex';
-  }
-  setupLevel(gameSketch);
-  gameSketch.loop();
+  gameUI.hidden=false;
+  document.getElementById('playfield').hidden=false;
+  setupLevel();
+  gameView.syncAnimation();
+  document.getElementById('back-btn').focus({preventScroll:true});
   unlockAudio();
 }
 
 function returnToMenu(){
+  const mode=currentMode;
   sessionId++;
   clearTimeout(gameTimer);
   clearMessage();
   endDrag();
   gamePhase='menu'; currentMode=''; score=0; orbs=[]; blackHole=null; particles=[];
-  gameSketch.noLoop();
   updateBGM();
-  document.getElementById('question-banner').style.display='none';
-  document.getElementById('score-display').style.display='none';
-  document.getElementById('lives-display').style.display='none';
-  document.getElementById('back-btn').style.display='none';
-  document.getElementById('rank-open-btn').style.display='none';
-  document.getElementById('play-settings').style.display='none';
-  document.getElementById('settings-panel').style.display='none';
-  document.getElementById('milestone-overlay').style.display='none';
-  document.getElementById('ending-overlay').style.display='none';
-  document.getElementById('save-overlay').style.display='none';
+  gameUI.hidden=true;
+  document.getElementById('playfield').hidden=true;
+  setPlaySettings(false);
+  for(const overlay of overlays) setOverlay(overlay.id,false);
+  gameView.syncAnimation();
   introScreen.classList.remove('leaving');
   introScreen.inert=false;
+  document.getElementById(mode+'-mode-btn')?.focus({preventScroll:true});
 }
 
 // ── BUTTONS ──
@@ -1114,31 +1044,32 @@ addBtn('play-mode-btn',()=>startGame('play'));
 addBtn('rank-mode-btn',()=>startGame('rank'));
 addBtn('back-btn',()=>returnToMenu());
 addBtn('milestone-continue',()=>{
-  document.getElementById('milestone-overlay').style.display='none';
-  setupLevel(gameSketch);
+  setupLevel();
+  setOverlay('milestone-overlay',false);
 });
 addBtn('ending-continue',()=>{
-  document.getElementById('ending-overlay').style.display='none';
-  setupLevel(gameSketch);
+  setupLevel();
+  setOverlay('ending-overlay',false);
 });
 
-addBtn('settings-toggle-btn', () => {
-  const panel = document.getElementById('settings-panel');
-  if (panel.style.display === 'none') {
-    panel.style.display = 'flex';
-  } else {
-    panel.style.display = 'none';
-  }
-});
+const settingsPanel=document.getElementById('settings-panel');
+function setPlaySettings(open){
+  settingsPanel.hidden=!open;
+  document.getElementById('settings-toggle-btn').setAttribute('aria-expanded',open);
+}
+addBtn('settings-toggle-btn',()=>setPlaySettings(settingsPanel.hidden));
 
 function bindPlaySetting(selector,apply){
   const buttons=document.querySelectorAll(selector);
   for(const button of buttons){
     button.addEventListener('click',()=>{
       apply(button);
-      for(const other of buttons) other.classList.toggle('active',other===button);
+      for(const other of buttons){
+        other.classList.toggle('active',other===button);
+        other.setAttribute('aria-pressed',other===button);
+      }
       updateScoreDisplay();
-      if(gamePhase==='playing') setupLevel(gameSketch);
+      if(gamePhase==='playing') setupLevel();
     });
   }
 }
@@ -1269,7 +1200,7 @@ function subscribeRankingsRealtime(db){
   rankingsRealtimeChannel=db
     .channel('mathlab-rankings')
     .on('postgres_changes',{event:'INSERT',schema:'public',table:SUPABASE_TABLE},async()=>{
-      if(document.getElementById('rank-overlay').style.display==='flex'){
+      if(!document.getElementById('rank-overlay').hidden){
         await showRankOverlay();
       }
     })
@@ -1277,6 +1208,17 @@ function subscribeRankingsRealtime(db){
 }
 
 const MEDALS=['🥇','🥈','🥉'];
+const rankOverlay=document.getElementById('rank-overlay');
+const rankListWrapper=document.querySelector('.rank-list-wrapper');
+const rankScrollButtons=['up','down'].map(dir=>document.getElementById(`rank-scroll-${dir}-btn`));
+
+function updateRankScrollButtons(){
+  for(const button of rankScrollButtons) button.hidden=true;
+  if(rankListWrapper.scrollHeight>rankListWrapper.clientHeight+1){
+    for(const button of rankScrollButtons) button.hidden=false;
+  }
+}
+
 function escapeHTML(value){
   return String(value ?? '').replace(/[&<>"']/g, ch => ({
     '&':'&amp;',
@@ -1288,29 +1230,28 @@ function escapeHTML(value){
 }
 async function showRankOverlay(){
   const requestId=++rankRequestId;
-  const overlay=document.getElementById('rank-overlay');
   const list=document.getElementById('rank-list');
   const status=document.getElementById('rank-status');
-  overlay.style.display='flex';
-  document.getElementById('rank-save-btn').style.display=score>0?'':'none';
-  list.innerHTML='<li style="color:rgba(255,255,255,0.4);padding:20px">🔄 불러오는 중...</li>';
+  document.getElementById('rank-save-btn').hidden=score===0;
+  setOverlay('rank-overlay',true);
+  list.innerHTML='<li class="rank-empty">불러오는 중...</li>';
+  updateRankScrollButtons();
   status.textContent='';
   const {rows:rankings,online}=await loadRankings();
-  if(requestId!==rankRequestId || overlay.style.display!=='flex') return;
-  status.textContent=online?'☁️ 실시간 온라인 랭킹':'💾 기기 저장 모드';
-  if(!rankings.length){list.innerHTML='<li style="color:rgba(255,255,255,0.4);padding:20px">아직 기록이 없어요! 🚀</li>';return;}
-  list.innerHTML=rankings.slice(0,15).map((r,i)=>{
+  if(requestId!==rankRequestId||rankOverlay.hidden) return;
+  status.textContent=online?'실시간 온라인 랭킹':'기기 저장 모드';
+  list.innerHTML=rankings.length?rankings.slice(0,15).map((r,i)=>{
     const cls=i<3?'top'+(i+1):'';
     const medal=i<3?MEDALS[i]:(i+1)+'.';
     const name=escapeHTML(r.name || '익명');
     const mode=escapeHTML(r.mode || '');
     const badge=mode?`<span class="rank-mode-badge">${mode}</span>`:'';
-    return `<li class="rank-item ${cls}"><span class="rank-medal">${medal}</span><span class="rank-name">${name}${badge}</span><span class="rank-score">⭐${r.score}</span></li>`;
-  }).join('');
+    return `<li class="rank-item ${cls}"><span class="rank-medal">${medal}</span><span class="rank-name"><span>${name}</span>${badge}</span><span class="rank-score">✦ ${r.score}</span></li>`;
+  }).join(''):'<li class="rank-empty">아직 기록이 없어요!</li>';
+  updateRankScrollButtons();
 }
 function showSaveOverlay(){
-  const overlay=document.getElementById('save-overlay');
-  if(overlay.style.display==='flex') return;
+  if(!document.getElementById('save-overlay').hidden) return;
   if(score===0){
     showMessage('⭐ 먼저 문제를 풀어봐요!');
     if(gamePhase==='game-over') scheduleGameAction(returnToMenu,1500);
@@ -1318,20 +1259,19 @@ function showSaveOverlay(){
   }
   endDrag(true);
   if(gamePhase==='game-over') clearTimeout(gameTimer);
-  overlay.style.display='flex';
   document.getElementById('save-status').textContent='';
-  document.getElementById('save-score-display').textContent='⭐ '+score;
+  document.getElementById('save-score-display').textContent='✦ '+score;
   document.getElementById('player-name-input').value='';
-  document.getElementById('player-name-input').focus();
+  setOverlay('save-overlay',true);
 }
 
 addBtn('board-btn',()=>showRankOverlay());
 addBtn('rank-open-btn',()=>showSaveOverlay());
 // 랭킹 게시판 뒤로가기 버튼
-addBtn('rank-back-btn',()=>{document.getElementById('rank-overlay').style.display='none';});
-addBtn('rank-save-btn',()=>{document.getElementById('rank-overlay').style.display='none';showSaveOverlay();});
+addBtn('rank-back-btn',()=>setOverlay('rank-overlay',false));
+addBtn('rank-save-btn',()=>{setOverlay('rank-overlay',false);showSaveOverlay();});
 addBtn('save-cancel-btn',()=>{
-  document.getElementById('save-overlay').style.display='none';
+  setOverlay('save-overlay',false);
   if(gamePhase==='game-over') returnToMenu();
 });
 document.getElementById('save-panel').addEventListener('submit',async e=>{
@@ -1356,10 +1296,10 @@ document.getElementById('save-panel').addEventListener('submit',async e=>{
       message=online?'🏆 온라인 랭킹에 저장됐어요!':'🏆 이 기기에 기록이 저장됐어요!';
     }
     if(session!==sessionId) return;
-    document.getElementById('save-overlay').style.display='none';
+    setOverlay('save-overlay',false);
     showMessage(message);
     if(gamePhase==='game-over'){
-      document.getElementById('rank-open-btn').style.display='none';
+      document.getElementById('rank-open-btn').hidden=true;
       scheduleGameAction(returnToMenu,2000);
     }
   }catch(error){
@@ -1367,122 +1307,9 @@ document.getElementById('save-panel').addEventListener('submit',async e=>{
     if(session===sessionId) status.textContent='⚠️ 저장 실패. 다시 시도해봐요.';
   }finally{
     btn.disabled=cancel.disabled=false;
-    btn.textContent='✨ 저장!';
+    btn.textContent='저장하기';
   }
 });
-
-// ── 인트로 별빛 우주 배경 캔버스 애니메이션 ──
-(function initIntroStars(){
-  const canvas=document.getElementById('intro-stars-canvas');
-  const ctx=canvas.getContext('2d');
-  if(!ctx) return;
-  const stars=[];
-  const shootingStars=[];
-  let animId=null;
-  let nebulae;
-
-  function resize(){
-    canvas.width=window.innerWidth;
-    canvas.height=window.innerHeight;
-    const {width,height}=canvas;
-    nebulae=[[0.3,0.3,0.5,'rgba(80,30,120,0.08)'],[0.7,0.6,0.4,'rgba(20,40,100,0.06)']].map(([x,y,r,color])=>{
-      const gradient=ctx.createRadialGradient(width*x,height*y,0,width*x,height*y,width*r);
-      gradient.addColorStop(0,color);
-      gradient.addColorStop(1,'transparent');
-      return gradient;
-    });
-
-    stars.length=0;
-    shootingStars.length=0;
-    const starCount=Math.min(200,Math.max(110,Math.floor(width*height/1800)));
-    for(let i=0;i<starCount;i++){
-      const x=Math.random()*width, y=Math.random()*height, r=Math.random()*2+0.3;
-      const hue=200+Math.random()*80, sat=Math.random()*40, bright=70+Math.random()*30;
-      const color=`hsl(${hue},${sat}%,${bright}%)`;
-      let glow=null;
-      if(r>1.5){
-        glow=ctx.createRadialGradient(x,y,0,x,y,r*4);
-        glow.addColorStop(0,`hsla(${hue},${sat}%,${bright}%,0.25)`);
-        glow.addColorStop(1,'transparent');
-      }
-      stars.push({x,y,r,color,glow,phase:Math.random()*Math.PI*2,speed:0.008+Math.random()*0.025});
-    }
-  }
-  resize();
-  window.addEventListener('resize',resize);
-
-  function addShootingStar(){
-    if(shootingStars.length<2 && Math.random()<0.008){
-      shootingStars.push({
-        x:Math.random()*canvas.width*0.8,
-        y:Math.random()*canvas.height*0.4,
-        vx:3+Math.random()*4,
-        vy:1.5+Math.random()*2,
-        life:1,
-        length:30+Math.random()*50
-      });
-    }
-  }
-
-  function drawFrame(){
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-
-    for(const gradient of nebulae){
-      ctx.fillStyle=gradient;
-      ctx.fillRect(0,0,canvas.width,canvas.height);
-    }
-
-    // 별 그리기
-    stars.forEach(s=>{
-      s.phase+=s.speed;
-      ctx.globalAlpha=0.3+0.7*((Math.sin(s.phase)+1)/2);
-      // 밝은 별에 빛줄기 효과
-      if(s.glow){
-        ctx.fillStyle=s.glow;
-        ctx.beginPath();
-        ctx.arc(s.x,s.y,s.r*4,0,Math.PI*2);
-        ctx.fill();
-      }
-      ctx.fillStyle=s.color;
-      ctx.beginPath();
-      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
-      ctx.fill();
-    });
-    ctx.globalAlpha=1;
-
-    // 별똥별
-    addShootingStar();
-    for(let i=shootingStars.length-1;i>=0;i--){
-      const ss=shootingStars[i];
-      ss.x+=ss.vx;
-      ss.y+=ss.vy;
-      ss.life-=0.012;
-      if(ss.life<=0){shootingStars.splice(i,1);continue;}
-      const grad=ctx.createLinearGradient(ss.x,ss.y,ss.x-ss.vx*ss.length/4,ss.y-ss.vy*ss.length/4);
-      grad.addColorStop(0,`rgba(255,255,255,${ss.life*0.9})`);
-      grad.addColorStop(1,'rgba(255,255,255,0)');
-      ctx.strokeStyle=grad;
-      ctx.lineWidth=1.5;
-      ctx.beginPath();
-      ctx.moveTo(ss.x,ss.y);
-      ctx.lineTo(ss.x-ss.vx*ss.length/4,ss.y-ss.vy*ss.length/4);
-      ctx.stroke();
-    }
-
-    animId=requestAnimationFrame(drawFrame);
-  }
-  drawFrame();
-
-  const observer=new MutationObserver(()=>{
-    if(introScreen.classList.contains('leaving')){
-      cancelAnimationFrame(animId);
-      animId=null;
-    }else if(animId===null){
-      drawFrame();
-    }
-  });
-  observer.observe(introScreen,{attributes:true,attributeFilter:['class']});
-})();
 
 // ── PWA 홈화면 설치 유도 로직 ──
 const installBtn = document.getElementById('pwa-install-btn');
@@ -1512,7 +1339,6 @@ function openAndroidBrowser(packageName){
 }
 
 function showInstallGuide(mode='manual'){
-  const overlay=document.getElementById('pwa-guide-overlay');
   const title=document.getElementById('pwa-guide-title');
   const text=document.getElementById('pwa-guide-text');
   const actions=document.getElementById('pwa-browser-actions');
@@ -1520,36 +1346,35 @@ function showInstallGuide(mode='manual'){
   if(mode==='kakao'){
     title.textContent='📱 브라우저에서 앱 설치하기';
     text.innerHTML='카카오톡 안에서는 웹앱 설치 버튼이 막힐 수 있어요.<br>아래 버튼으로 크롬이나 삼성인터넷에서 연 뒤, 다시 <strong>앱 설치</strong>를 눌러주세요. 🚀<br><br><span style="color:#ffd700">한 번 설치하면 다음부터는 홈 화면 아이콘으로 바로 열 수 있어요.</span>';
-    actions.style.display='flex';
+    actions.hidden=false;
   } else if(mode==='unsupported'){
     title.textContent='📱 홈 화면에 바로가기 추가';
     text.innerHTML='이 브라우저에서는 자동 설치 팝업을 띄울 수 없어요.<br><br><strong>안드로이드</strong>: 크롬/삼성인터넷 메뉴에서 <strong>홈 화면에 추가</strong> 또는 <strong>웹앱으로 설치</strong>를 선택해 주세요.<br><br><strong>아이폰</strong>: Safari 공유 버튼에서 <strong>홈 화면에 추가</strong>를 선택해 주세요.';
-    actions.style.display=isAndroid()?'flex':'none';
+    actions.hidden=!isAndroid();
   } else {
     title.textContent='📱 홈 화면에 바로가기 추가';
     text.innerHTML='매번 주소를 입력하지 않고, 바탕화면에 안전한 앱 아이콘 바로가기를 만들어 보아요! 🚀<br><br><strong>🤖 안드로이드 (크롬 / 삼성인터넷)</strong><br>브라우저 메뉴에서 <strong>홈 화면에 추가</strong> 또는 <strong>웹앱으로 설치</strong>를 선택해 주세요.<br><br><strong>🍎 아이폰 (Safari)</strong><br>공유 버튼을 누른 뒤 <strong>홈 화면에 추가</strong>를 선택해 주세요.<br><br><span style="color:#ffd700">★ 브라우저 기본 기능이므로 안전하게 아이콘이 생성됩니다! ⭐</span>';
-    actions.style.display='none';
+    actions.hidden=true;
   }
 
-  overlay.style.display='flex';
+  setOverlay('pwa-guide-overlay',true);
 }
 
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   deferredInstallPrompt=e;
-  if(installBtn) installBtn.textContent='앱 설치';
 });
 
 window.addEventListener('appinstalled', () => {
   deferredInstallPrompt=null;
-  if(installBtn) installBtn.style.display='none';
+  installBtn.hidden=true;
   const message='📱 앱 설치가 완료됐어요!';
   if(gamePhase==='menu') document.getElementById('last-updated').textContent=message;
   else showMessage(message);
 });
 
-if(isStandaloneMode() && installBtn){
-  installBtn.style.display='none';
+if(isStandaloneMode()){
+  installBtn.hidden=true;
 }
 
 if ('serviceWorker' in navigator) {
@@ -1559,8 +1384,8 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-addBtn('app-info-btn',()=>{document.getElementById('app-info-overlay').style.display='flex';});
-addBtn('app-info-close',()=>{document.getElementById('app-info-overlay').style.display='none';});
+addBtn('app-info-btn',()=>setOverlay('app-info-overlay',true));
+addBtn('app-info-close',()=>setOverlay('app-info-overlay',false));
 addBtn('pwa-install-btn',async()=>{
   if(deferredInstallPrompt){
     const prompt=deferredInstallPrompt;
@@ -1579,28 +1404,22 @@ addBtn('open-chrome-btn',()=>openAndroidBrowser('com.android.chrome'));
 addBtn('open-samsung-btn',()=>openAndroidBrowser('com.sec.android.app.sbrowser'));
 
 // 안내 팝업 닫기 버튼 이벤트
-addBtn('pwa-guide-close-btn', () => {
-  document.getElementById('pwa-guide-overlay').style.display = 'none';
-});
+addBtn('pwa-guide-close-btn',()=>setOverlay('pwa-guide-overlay',false));
 
 // ── 랭킹 스크롤 버튼 물리 조작 스크립트 (꾹 누르기 지원) ──
 (function initScrollButtons(){
-  const wrapper = document.querySelector('.rank-list-wrapper');
-  const upBtn = document.getElementById('rank-scroll-up-btn');
-  const downBtn = document.getElementById('rank-scroll-down-btn');
-  if(!wrapper || !upBtn || !downBtn) return;
-  
   let scrollInterval = null;
   
   function startScroll(dir) {
     if(scrollInterval) clearInterval(scrollInterval);
     
     // 즉시 조금 이동
-    wrapper.scrollBy({ top: dir * 45, behavior: 'smooth' });
+    rankListWrapper.scrollBy({ top: dir * 45, behavior: reduceMotion.matches?'auto':'smooth' });
     
     // 꾹 누르고 있을 때 연속 스크롤
     scrollInterval = setInterval(() => {
-      wrapper.scrollBy({ top: dir * 15, behavior: 'auto' });
+      if(rankOverlay.hidden){stopScroll();return;}
+      rankListWrapper.scrollBy({ top: dir * 15, behavior: 'auto' });
     }, 35);
   }
   
@@ -1611,11 +1430,15 @@ addBtn('pwa-guide-close-btn', () => {
     }
   }
   
-  for(const [button,dir] of [[upBtn,-1],[downBtn,1]]){
+  rankScrollButtons.forEach((button,index)=>{
+    const dir=index===0?-1:1;
     button.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0) startScroll(dir);});
-    button.addEventListener('click',e=>{if(e.detail===0) wrapper.scrollBy({top:dir*45,behavior:'smooth'});});
+    button.addEventListener('click',e=>{if(e.detail===0) rankListWrapper.scrollBy({top:dir*45,behavior:reduceMotion.matches?'auto':'smooth'});});
     for(const type of ['pointerup','pointercancel','pointerleave']) button.addEventListener(type,stopScroll);
-  }
+  });
+  window.addEventListener('resize',()=>{
+    if(!rankOverlay.hidden) updateRankScrollButtons();
+  });
   window.addEventListener('blur',stopScroll);
 })();
 </script>
