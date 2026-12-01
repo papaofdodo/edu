@@ -1,6 +1,6 @@
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = `math-lab:${SCOPE}:`;
-const CACHE_NAME = `${CACHE_PREFIX}5`;
+const CACHE_NAME = `${CACHE_PREFIX}6`;
 const INDEX_URL = new URL('index.html', SCOPE).href;
 const MANIFEST_URL = new URL('manifest.json', SCOPE).href;
 const RANKINGS_URL = new URL('rankings.json', SCOPE).href;
@@ -9,7 +9,7 @@ const STATIC_URLS = new Set([
   ...ICONS,
   ...['game.css', 'game-art.js', 'space-voyage-480.webp', 'space-voyage-960.webp',
     'black-hole-guide-gold.webp', 'space-dust.webp', 'curious-alien.webp', 'little-comet.webp',
-    'sfx/correct.mp3', 'sfx/milestone.mp3']
+    'sfx/rotating-warp.mp3', 'sfx/milestone.mp3']
     .map(path => new URL(`assets/${path}`, SCOPE).href)
 ]);
 

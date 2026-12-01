@@ -440,7 +440,7 @@ function playSuccessFanfare(){[0,2,4,5,7].forEach((i,idx)=>scheduleGameEffect(()
 function playBounceTone(){playTone(200,0.18,0.12,'sawtooth');scheduleGameEffect(()=>playTone(180,0.13,0.1,'sawtooth'),80);}
 
 const rewardSounds={
-  correct:{url:'assets/sfx/correct.mp3',gain:.42,fade:.12},
+  correct:{url:'assets/sfx/rotating-warp.mp3',gain:.95,fade:.04},
   milestone:{url:'assets/sfx/milestone.mp3',gain:.59,fade:.35},
 };
 let rewardAudio=null;
