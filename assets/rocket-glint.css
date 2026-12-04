@@ -1,0 +1,39 @@
+@supports (container-type: size) and (width: 100cqw) {
+  .intro-art { container-type: size; }
+  .rocket-surface-glint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    /* Match the square artwork's centered object-fit: cover crop. */
+    width: max(100cqw, 100cqh);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    clip-path: polygon(
+      59.38% 23.23%, 62.60% 23.54%, 65.31% 24.27%, 68.13% 25.42%, 71.15% 27.08%, 74.69% 26.88%, 78.02% 27.08%, 81.15% 27.50%, 84.17% 28.13%, 86.88% 28.96%, 88.96% 30.00%, 90.00% 31.04%, 90.73% 32.71%, 90.52% 34.90%, 89.58% 37.08%, 88.13% 39.58%, 86.25% 42.29%, 84.17% 45.00%,
+      81.56% 48.13%, 78.65% 51.25%, 75.42% 54.27%, 71.98% 57.19%, 67.92% 60.10%, 63.44% 63.02%, 59.48% 65.52%, 57.50% 66.35%, 56.15% 68.96%, 54.06% 71.67%, 51.46% 74.38%, 48.75% 76.67%, 45.42% 78.96%, 42.08% 80.63%, 38.54% 81.88%, 35.83% 82.40%, 34.38% 82.08%, 33.75% 81.25%, 34.06% 79.79%, 35.10% 77.40%, 36.56% 74.27%, 38.23% 71.15%,
+      35.83% 71.15%, 33.54% 71.04%, 31.98% 70.63%, 30.63% 71.67%, 28.44% 72.71%, 26.67% 72.81%, 25.21% 72.40%, 23.65% 71.46%, 22.29% 69.58%, 20.94% 67.29%, 19.58% 64.58%, 18.65% 62.08%, 18.13% 59.58%, 18.13% 57.81%, 16.67% 57.40%, 14.58% 56.98%, 12.19% 56.67%, 10.10% 56.77%, 8.33% 56.98%, 7.40% 56.67%, 6.98% 56.15%, 7.40% 55.21%, 8.75% 53.65%, 10.73% 52.08%, 13.23% 50.52%, 16.04% 49.06%, 18.85% 47.81%, 21.67% 46.88%, 24.58% 46.15%, 27.50% 45.83%,
+      29.27% 43.54%, 30.83% 41.77%, 30.00% 39.38%, 28.75% 36.77%, 27.29% 33.96%, 26.04% 32.08%, 25.63% 31.25%, 25.83% 30.31%, 26.77% 29.38%, 28.23% 28.54%, 30.10% 27.81%, 32.40% 27.40%, 34.90% 27.29%, 37.29% 27.60%, 39.79% 28.23%, 43.23% 29.69%, 46.25% 27.50%, 49.17% 25.83%, 52.08% 24.58%, 55.63% 23.54%
+    );
+  }
+  .rocket-surface-glint::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -4%;
+    right: -4%;
+    height: 15%;
+    opacity: 0;
+    background: linear-gradient(to bottom, transparent, #c7dfff22 23%, #e8f4ff8f 44%, #fffdfec7 51%, #bce0ff4c 64%, transparent);
+    animation: rocket-surface-glint 4s linear infinite;
+  }
+  #intro-screen[inert] .rocket-surface-glint { visibility: hidden; }
+  #intro-screen[inert] .rocket-surface-glint::before { animation-play-state: paused; }
+}
+@keyframes rocket-surface-glint {
+  0%, 6% { transform: translateY(64%) rotate(-8deg); opacity: 0; }
+  14% { transform: translateY(160%) rotate(-8deg); opacity: .82; }
+  25% { transform: translateY(386%) rotate(-8deg); opacity: .89; }
+  34% { transform: translateY(531%) rotate(-8deg); opacity: .63; }
+  39%, 100% { transform: translateY(624%) rotate(-8deg); opacity: 0; }
+}

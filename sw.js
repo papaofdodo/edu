@@ -1,15 +1,17 @@
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = `math-lab:${SCOPE}:`;
-const CACHE_NAME = `${CACHE_PREFIX}6`;
+const CACHE_NAME = `${CACHE_PREFIX}11`;
 const INDEX_URL = new URL('index.html', SCOPE).href;
 const MANIFEST_URL = new URL('manifest.json', SCOPE).href;
 const RANKINGS_URL = new URL('rankings.json', SCOPE).href;
 const ICONS = ['icon-192.png', 'icon-512.png'].map(path => new URL(path, SCOPE).href);
 const STATIC_URLS = new Set([
   ...ICONS,
-  ...['game.css', 'game-art.js', 'space-voyage-480.webp', 'space-voyage-960.webp',
+  ...['game.css', 'game-art.js', 'mission.css', 'mission-effects.js', 'rocket-glint.css', 'space-voyage-480.webp', 'space-voyage-960.webp',
     'black-hole-guide-gold.webp', 'space-dust.webp', 'curious-alien.webp', 'little-comet.webp',
-    'sfx/rotating-warp.mp3', 'sfx/milestone.mp3']
+    'sfx/rotating-warp.mp3', 'sfx/milestone.mp3', 'sfx/mode-warp.mp3', 'voice/story.mp3', 'voice/guide.mp3', 'bgm/doodle-march.mp3',
+    'voice/rank-finish.mp3', 'voice/rank-finish-encouragement.mp3',
+    ...Array.from({length: 6}, (_, i) => `voice/praise-${i + 1}.mp3`)]
     .map(path => new URL(`assets/${path}`, SCOPE).href)
 ]);
 

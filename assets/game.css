@@ -258,6 +258,7 @@ button:disabled { opacity: .55; cursor: default; }
 .rank-btns, .save-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 #rank-status { color: var(--muted); font-size: 12px; }
 #save-panel { width: min(100%, 380px); }
+#save-encouragement { margin-bottom: 12px; }
 #save-score-display { color: var(--gold); font-size: 1.2em; }
 #player-name-input { display: block; width: 100%; min-height: 48px; margin-block: 12px; padding: 8px 12px; border: 1px solid #7280ad; border-radius: 11px; background: #101830; color: var(--ink); font-size: 16px; text-align: center; }
 #player-name-input::placeholder { color: var(--muted); }
