@@ -1,6 +1,6 @@
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = `math-lab:${SCOPE}:`;
-const CACHE_NAME = `${CACHE_PREFIX}11`;
+const CACHE_NAME = `${CACHE_PREFIX}12`;
 const INDEX_URL = new URL('index.html', SCOPE).href;
 const MANIFEST_URL = new URL('manifest.json', SCOPE).href;
 const RANKINGS_URL = new URL('rankings.json', SCOPE).href;

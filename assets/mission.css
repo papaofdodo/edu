@@ -3,7 +3,7 @@
 #story-open-btn { flex: none; padding-inline: 10px; color: #f0eaff; border-color: #665b9d; background: #302751; font-size: 13px; white-space: nowrap; }
 .intro-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
 .intro-footer .intro-note { margin-top: 0; word-break: keep-all; }
-#menu-music-btn { flex: none; padding-inline: 10px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+#sound-toggle-btn { flex: none; padding-inline: 10px; color: var(--muted); font-size: 12px; white-space: nowrap; }
 
 #story-panel {
   width: min(100%, 560px);

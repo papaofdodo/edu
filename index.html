@@ -62,7 +62,7 @@
     </div>
     <div class="intro-footer">
       <p class="intro-note"><span aria-hidden="true">✦</span> 별 10개마다 새로운 우주 모험이 열려요.</p>
-      <button id="menu-music-btn" aria-pressed="false">음악 켜기</button>
+      <button id="sound-toggle-btn">소리 끄기</button>
     </div>
     <p id="last-updated" role="status">최근 업데이트 확인 중...</p>
   </main>
@@ -198,7 +198,7 @@ let score=0, dragging=null, lives=4;
 let gamePhase='menu', sessionId=0, gameTimer=null, launchPending=false;
 let currentMode=''; // 'play' or 'rank'
 let playDiff=1, playOp='add';
-let audioCtx=null;
+let audioCtx=null, audioOutput=null;
 const PENTA=[523.25,587.33,659.25,783.99,880.00,1046.50,1174.66,1318.51];
 const introScreen=document.getElementById('intro-screen');
 const gameUI=document.getElementById('game-ui');
@@ -342,7 +342,12 @@ function updateLivesDisplay(pulse=false){
 // ── AUDIO ──
 const GAME_BGM_LEVEL=.70;
 const SPOKEN_BGM_LEVEL=.26;
+const MILESTONE_BGM_LEVEL=.34;
 const LAUNCH_BGM_LEVEL=.16;
+const SOUND_SETTING_KEY='mathlab_sound_enabled';
+const mutedPlaybackMessage='첫 화면에서 소리를 켜면 들을 수 있어요.';
+let soundEnabled=true;
+try{soundEnabled=localStorage.getItem(SOUND_SETTING_KEY)!=='false';}catch{}
 const bgmAudio = new Audio();
 bgmAudio.volume=GAME_BGM_LEVEL;
 const menuBgm=new Audio();
@@ -350,8 +355,8 @@ menuBgm.preload='none';
 menuBgm.loop=true;
 menuBgm.volume=.54;
 const menuMusicUrl='assets/bgm/doodle-march.mp3';
-const menuMusicButton=document.getElementById('menu-music-btn');
-let menuMusicEnabled=true, menuMusicFetch=null;
+const soundToggle=document.getElementById('sound-toggle-btn');
+let menuMusicFetch=null;
 const BGM_TRACK_COUNT = 9;
 let currentBgmIndex = 1;
 let failedBgmTracks = 0;
@@ -376,26 +381,22 @@ function nextBGMTrack() {
   updateBGM();
 }
 
-function refreshMenuMusicButton(){
-  const playing=!menuBgm.paused&&!menuBgm.error;
-  menuMusicButton.setAttribute('aria-pressed',playing);
-  menuMusicButton.textContent=playing?'음악 끄기':'음악 켜기';
+function updateSoundButton(){
+  soundToggle.textContent=soundEnabled?'소리 끄기':'소리 켜기';
 }
 
 function syncMenuMusic(){
-  if(!menuMusicEnabled||launchPending||gamePhase!=='menu'||activeOverlay?.id==='story-overlay'||document.hidden){
+  if(!soundEnabled||launchPending||gamePhase!=='menu'||activeOverlay?.id==='story-overlay'||document.hidden){
     if(!menuBgm.paused) menuBgm.pause();
     return;
   }
   if(menuMusicFetch) return;
   if(!menuBgm.getAttribute('src')) menuBgm.src=menuMusicUrl;
-  if(menuBgm.paused) menuBgm.play().catch(refreshMenuMusicButton);
+  if(menuBgm.paused) menuBgm.play().catch(()=>{});
 }
 
-for(const event of ['playing','pause']) menuBgm.addEventListener(event,refreshMenuMusicButton);
 menuBgm.addEventListener('error',()=>{
-  refreshMenuMusicButton();
-  if(menuMusicFetch||menuBgm.src.startsWith('blob:')) return;
+  if(!soundEnabled||menuMusicFetch||menuBgm.src.startsWith('blob:')) return;
   menuMusicFetch=fetch(menuMusicUrl).then(response=>{
     if(!response.ok) throw new Error('메뉴 음악 다운로드 실패');
     return response.blob();
@@ -418,7 +419,7 @@ function startSynthBGM() {
   
   synthBGMGain = ac.createGain();
   synthBGMGain.gain.setValueAtTime(.06*currentGameMusicLevel(),ac.currentTime);
-  synthBGMGain.connect(ac.destination);
+  synthBGMGain.connect(audioOutput);
   
   // 상큼하고 귀여운 우주 멜로디 (C5~C6 메이저/펜타토닉)
   const melody = [
@@ -504,13 +505,20 @@ function stopSynthBGM() {
 }
 
 function getAudio(){
-  if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(!soundEnabled) return null;
+  if(!audioCtx){
+    try{
+      audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      audioOutput=audioCtx.createGain();
+      audioOutput.connect(audioCtx.destination);
+    }catch{}
+  }
   return audioCtx;
 }
 function playTone(freq,vol=0.3,dur=0.18,type='sine'){
   const ac=getAudio(); if(!ac) return;
   const osc=ac.createOscillator(), gain=ac.createGain();
-  osc.connect(gain); gain.connect(ac.destination);
+  osc.connect(gain); gain.connect(audioOutput);
   osc.type=type; osc.frequency.value=freq;
   gain.gain.setValueAtTime(vol,ac.currentTime);
   gain.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+dur);
@@ -532,7 +540,7 @@ function playLaunchSweep(){
   volume.gain.exponentialRampToValueAtTime(.11,at+.09);
   volume.gain.exponentialRampToValueAtTime(.001,at+.44);
   osc.connect(volume);
-  volume.connect(ac.destination);
+  volume.connect(audioOutput);
   osc.onended=()=>{osc.disconnect();volume.disconnect();};
   osc.start(at);
   osc.stop(at+.45);
@@ -540,7 +548,7 @@ function playLaunchSweep(){
 
 const rewardSounds={
   correct:{url:'assets/sfx/rotating-warp.mp3',gain:1.16,fade:.04},
-  milestone:{url:'assets/sfx/milestone.mp3',gain:.65,fade:.35},
+  milestone:{url:'assets/sfx/milestone.mp3',gain:1,fade:.22},
 };
 const launchSound={url:'assets/sfx/mode-warp.mp3',gain:.96,fade:.06};
 const guideVoice={url:'assets/voice/guide.mp3',gain:1.14,fade:.03};
@@ -575,6 +583,7 @@ function loadGameSound(sound){
 }
 
 function prepareGameSounds(){
+  if(!soundEnabled) return;
   for(const sound of Object.values(rewardSounds)) loadGameSound(sound);
   for(const speech of [guideVoice,...praiseVoices]) prepareVoice(speech);
 }
@@ -599,36 +608,41 @@ function startCue(sound,onEnded){
   volume.gain.setValueAtTime(sound.gain,end-Math.min(sound.fade,sound.buffer.duration/2));
   volume.gain.linearRampToValueAtTime(0,end);
   source.connect(volume);
-  volume.connect(ac.destination);
+  volume.connect(audioOutput);
   source.onended=()=>{
     source.disconnect();
     volume.disconnect();
     onEnded(source);
   };
   source.start(at);
-  return {source,volume};
+  return {source,volume,sound};
 }
 
 function stopRewardSound(){
   if(!rewardAudio) return;
   fadeCue(rewardAudio);
   rewardAudio=null;
+  updateGameMusicLevel();
 }
 
 function playEffect(sound){
   stopRewardSound();
   rewardAudio=startCue(sound,source=>{
-    if(rewardAudio?.source===source) rewardAudio=null;
+    if(rewardAudio?.source!==source) return;
+    rewardAudio=null;
+    updateGameMusicLevel();
   });
+  if(rewardAudio) updateGameMusicLevel();
   return !!rewardAudio;
 }
 
 function playRewardSound(kind){
-  if(!playEffect(rewardSounds[kind])) playSuccessFanfare();
+  if(!playEffect(rewardSounds[kind])&&kind==='correct') playSuccessFanfare();
 }
 
 function currentGameMusicLevel(){
   if(launchPending) return LAUNCH_BGM_LEVEL;
+  if(rewardAudio?.sound===rewardSounds.milestone) return MILESTONE_BGM_LEVEL;
   return nativeVoicePlaying||voiceAudio?SPOKEN_BGM_LEVEL:GAME_BGM_LEVEL;
 }
 
@@ -639,7 +653,7 @@ function updateGameMusicLevel(){
 }
 
 function primeVoiceTrack(){
-  if(voicePrimed||voicePriming||nativeVoicePlaying) return;
+  if(!soundEnabled||voicePrimed||voicePriming||nativeVoicePlaying) return;
   // Reuse the media element unlocked by the same touch that launches the game.
   voiceTrack.src=silentVoiceSource;
   voicePriming=voiceTrack.play().then(()=>{voicePrimed=true;})
@@ -678,9 +692,10 @@ function stopGameVoice(){
 }
 
 async function playGameVoice(sound,allowed){
+  if(!soundEnabled) return 0;
   stopGameVoice();
   const request=voiceRequest;
-  const valid=()=>request===voiceRequest&&!document.hidden&&allowed();
+  const valid=()=>soundEnabled&&request===voiceRequest&&!document.hidden&&allowed();
   const url=await prepareVoice(sound);
   if(!valid()) return 0;
   if(voiceTrack.getAttribute('src')===url) voiceTrack.currentTime=0;
@@ -717,7 +732,7 @@ function pickPraise(){
 }
 
 function prepareStoryAudio(){
-  if(storyTrack.getAttribute('src')||storyLoading) return;
+  if(!soundEnabled||storyTrack.getAttribute('src')||storyLoading) return;
   storyListen.disabled=true;
   storyListen.textContent='음성 준비 중…';
   storyStatus.textContent='';
@@ -736,6 +751,7 @@ function prepareStoryAudio(){
 }
 
 function toggleStoryAudio(){
+  if(!soundEnabled){storyStatus.textContent=mutedPlaybackMessage;return;}
   if(!storyTrack.getAttribute('src')){prepareStoryAudio();return;}
   if(!storyTrack.paused){storyTrack.pause();return;}
   storyStatus.textContent='';
@@ -747,7 +763,7 @@ storyTrack.addEventListener('pause',()=>{storyListen.textContent=storyTrack.curr
 storyTrack.addEventListener('ended',()=>{storyListen.textContent='다시 듣기';});
 
 function updateBGM() {
-  if (!isGameActive()&&!launchPending) {
+  if (!soundEnabled||(!isGameActive()&&!launchPending)) {
     bgmAudio.pause();
     stopSynthBGM();
     return;
@@ -1450,7 +1466,7 @@ function launchMode(mode){
     playLaunchSweep();
   },160);
   prepareGameSounds();
-  if(mode==='rank'){
+  if(mode==='rank'&&soundEnabled){
     prepareVoice(rankFinishVoice);
     prepareVoice(rankEncouragementVoice);
   }
@@ -1526,19 +1542,29 @@ function addBtn(id,fn){
 addBtn('play-mode-btn',()=>launchMode('play'));
 addBtn('rank-mode-btn',()=>launchMode('rank'));
 addBtn('back-btn',()=>returnToMenu());
-addBtn('menu-music-btn',()=>{
-  menuMusicEnabled=menuBgm.paused;
+addBtn('sound-toggle-btn',()=>{
+  soundEnabled=!soundEnabled;
+  try{localStorage.setItem(SOUND_SETTING_KEY,String(soundEnabled));}catch{}
+  if(audioOutput) audioOutput.gain.value=soundEnabled?1:0;
+  if(!soundEnabled){
+    storyTrack.pause();
+    stopRewardSound();
+    stopGameVoice();
+  }
+  updateSoundButton();
   syncMenuMusic();
+  updateBGM();
 });
-for(const type of ['pointerdown','keydown']){
+for(const type of ['click','keydown']){
   document.addEventListener(type,event=>{
-    if(event.target.closest?.('#menu-music-btn, .mode-primary, #story-open-btn')) return;
+    if(event.target.closest?.('#sound-toggle-btn, .mode-primary, #story-open-btn')) return;
     if(gamePhase==='menu'&&menuBgm.paused) syncMenuMusic();
   });
 }
 addBtn('story-open-btn',()=>{
   setOverlay('story-overlay',true);
   document.querySelector('.story-copy').scrollTop=0;
+  storyStatus.textContent='';
   prepareStoryAudio();
 });
 addBtn('story-listen-btn',toggleStoryAudio);
@@ -1552,6 +1578,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden){storyTrack.pause();stopGameVoice();}
   syncMenuMusic();
 });
+updateSoundButton();
 syncMenuMusic();
 addBtn('milestone-continue',()=>{
   stopRewardSound();
@@ -1803,7 +1830,11 @@ addBtn('rank-open-btn',()=>showSaveOverlay());
 // 랭킹 게시판 뒤로가기 버튼
 addBtn('rank-back-btn',()=>setOverlay('rank-overlay',false));
 addBtn('rank-save-btn',()=>{setOverlay('rank-overlay',false);showSaveOverlay();});
-addBtn('save-listen-btn',()=>{unlockAudio();playRankFinishVoice();});
+addBtn('save-listen-btn',()=>{
+  if(!soundEnabled){document.getElementById('save-status').textContent=mutedPlaybackMessage;return;}
+  unlockAudio();
+  playRankFinishVoice();
+});
 addBtn('save-cancel-btn',()=>{
   if(gamePhase==='game-over') returnToMenu();
   else setOverlay('save-overlay',false);

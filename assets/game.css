@@ -265,6 +265,43 @@ button:disabled { opacity: .55; cursor: default; }
 #save-status { color: var(--gold); margin-bottom: 8px; }
 #save-status:empty { display: none; }
 .celebration-panel { position: relative; z-index: 1; background: radial-gradient(ellipse at 50% 18%, #392f65, #161c39 67%); }
+.celebration-panel::before, .celebration-panel::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.celebration-panel::before {
+  content: '';
+  border: 1px solid #ffc969;
+  box-shadow: inset 0 0 14px #ffd68d40;
+  animation: milestone-rim-glow 1.6s ease-out both;
+}
+@property --milestone-rim-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: -85deg;
+}
+@supports (mask-composite: exclude) {
+  .celebration-panel::after {
+    content: '';
+    padding: 2px;
+    background: conic-gradient(from var(--milestone-rim-angle), transparent, #ffc45e44 24deg, #ffcc75 55deg, #fff7ce 65deg, transparent 89deg);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: milestone-rim-sweep 1.6s linear both;
+  }
+}
+@keyframes milestone-rim-glow {
+  0%, 100% { opacity: 0; }
+  22% { opacity: .85; }
+  72% { opacity: .46; }
+}
+@keyframes milestone-rim-sweep {
+  from { --milestone-rim-angle: -85deg; opacity: 0; }
+  14%, 76% { opacity: 1; }
+  to { --milestone-rim-angle: 275deg; opacity: 0; }
+}
 .milestone-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .milestone-confetti span {
   position: absolute;
@@ -362,5 +399,6 @@ button:disabled { opacity: .55; cursor: default; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .milestone-confetti { display: none; }
+  .celebration-panel { border-color: #c99960; }
+  .celebration-panel::before, .celebration-panel::after, .milestone-confetti { display: none; }
 }
